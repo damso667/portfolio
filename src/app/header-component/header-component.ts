@@ -67,6 +67,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     { key: 'home',     anchor: 'accueil',  icon: 'fa-solid fa-house' },
     { key: 'about',    anchor: 'apropos',  icon: 'fa-solid fa-user' },
     { key: 'projects', anchor: 'projets',  icon: 'fa-solid fa-layer-group' },
+    { key: 'certifications', anchor: 'certifications', icon: 'fa-solid fa-award' },
     { key: 'services', anchor: 'services', icon: 'fa-solid fa-cube' },
     { key: 'contact',  anchor: 'contact',  icon: 'fa-solid fa-paper-plane' },
   ];

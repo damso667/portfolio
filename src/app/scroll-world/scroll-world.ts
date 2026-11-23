@@ -25,6 +25,7 @@ const CHAPTERS = [
   { id: 'accueil', key: 'home', logo: 0, desktop: { x: 3.4, y: 0.2, s: 1 }, mobile: { x: 0, y: 2.2, s: 0.7 } },
   { id: 'apropos', key: 'about', logo: 1, desktop: { x: -3.6, y: 0, s: 0.85 }, mobile: { x: 1.6, y: 2.6, s: 0.55 } },
   { id: 'projets', key: 'projects', logo: 0, desktop: { x: 3.8, y: -0.6, s: 0.75 }, mobile: { x: -1.6, y: 2.8, s: 0.5 } },
+  { id: 'certifications', key: 'certifications', logo: 1, desktop: { x: 3.6, y: 2.2, s: 0.6 }, mobile: { x: 0, y: 3, s: 0.45 } },
   { id: 'services', key: 'services', logo: 1, desktop: { x: 0, y: 2.4, s: 0.65 }, mobile: { x: 0, y: 3, s: 0.5 } },
   { id: 'contact', key: 'contact', logo: 0, desktop: { x: -3.4, y: -0.2, s: 1.1 }, mobile: { x: 0, y: 2.6, s: 0.65 } },
 ] as const;

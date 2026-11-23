@@ -1,0 +1,92 @@
+<!-- ============================================================
+     certifications-section.html — Section "Certifications"
+     Chaque certificat = une exécution de workflow n8n.
+     ============================================================ -->
+
+<section id="certifications" class="certifications-section section">
+  <div class="container">
+
+    <div class="cert-header animate-on-scroll">
+      <span class="section-label">{{ i18n.t().certifications.label }}</span>
+      <h2 class="cert-title">{{ i18n.t().certifications.title }}</h2>
+      <p class="cert-subtitle">{{ i18n.t().certifications.subtitle }}</p>
+    </div>
+
+    <ul class="cert-list">
+      @for (cert of certs(); track cert.id; let ci = $index) {
+        <li class="cert-run" [attr.data-index]="ci" [class.is-run]="ran().has(ci)">
+
+          <!-- ── Canevas : les nœuds du workflow ── -->
+          <ol class="cert-canvas" [attr.aria-label]="cert.name">
+            @for (step of cert.steps; track $index; let si = $index; let last = $last) {
+              <li class="cert-step" [style.--step]="si">
+                <div class="cert-node" [class.is-trigger]="si === 0">
+                  <span class="cert-handle is-in" aria-hidden="true"></span>
+                  <span class="cert-node-icon" aria-hidden="true"><i [class]="cert.icons[si]"></i></span>
+                  <span class="cert-node-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                  <span class="cert-handle is-out" aria-hidden="true"></span>
+                </div>
+                <div class="cert-node-text">
+                  <h3 class="cert-node-title">{{ step.title }}</h3>
+                  <p class="cert-node-detail">{{ step.detail }}</p>
+                </div>
+
+                @if (!last) {
+                  <span class="cert-wire" aria-hidden="true">
+                    <span class="cert-wire-line"></span>
+                    <span class="cert-wire-pulse"></span>
+                    <span class="cert-wire-label">{{ i18n.t().certifications.item }}</span>
+                  </span>
+                }
+              </li>
+            }
+          </ol>
+
+          <!-- ── Barre de statut de l'exécution ── -->
+          <div class="cert-status">
+            <div class="cert-status-main">
+              <span class="cert-status-badge">
+                <span class="cert-status-dot" aria-hidden="true"></span>
+                {{ i18n.t().certifications.status }}
+              </span>
+              <p class="cert-name">
+                <i class="si si-n8n" aria-hidden="true"></i>
+                {{ cert.name }}
+                <span class="cert-sep" aria-hidden="true">·</span>
+                <time [attr.datetime]="cert.isoDate">{{ cert.date }}</time>
+              </p>
+            </div>
+
+            <dl class="cert-meta">
+              <div>
+                <dt>{{ i18n.t().certifications.holder }}</dt>
+                <dd>{{ cert.holder }}</dd>
+              </div>
+              <div>
+                <dt>{{ i18n.t().certifications.idLabel }}</dt>
+                <dd class="cert-id">
+                  <code [attr.title]="cert.id">{{ shortId(cert.id) }}</code>
+                  <button type="button" class="cert-copy"
+                    (click)="copy(cert.id)"
+                    [attr.aria-label]="copiedId() === cert.id ? i18n.t().certifications.copied : i18n.t().certifications.copy"
+                    [attr.title]="copiedId() === cert.id ? i18n.t().certifications.copied : i18n.t().certifications.copy">
+                    <i [class]="copiedId() === cert.id ? 'fa-solid fa-check' : 'fa-regular fa-copy'" aria-hidden="true"></i>
+                  </button>
+                  <span class="cert-sr" aria-live="polite">{{ copiedId() === cert.id ? i18n.t().certifications.copied : '' }}</span>
+                </dd>
+              </div>
+            </dl>
+
+            <a class="btn-primary cert-verify" [href]="cert.url" target="_blank" rel="noopener noreferrer">
+              {{ i18n.t().certifications.verify }}
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              <span class="cert-sr">({{ i18n.t().certifications.newTab }})</span>
+            </a>
+          </div>
+
+        </li>
+      }
+    </ul>
+
+  </div>
+</section>

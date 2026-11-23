@@ -24,6 +24,7 @@ import { HeroSectionComponent } from './hero-section/hero-section';
 import { AboutSectionComponent } from './about-section/about-section';
 import { ContactSectionComponent } from './contact-section/contact-section';
 import { Messervices } from './messervices/messervices';
+import { CertificationsSection } from './certifications-section/certifications-section';
 import { IntroLoader, INTRO_DONE_EVENT } from './intro-loader/intro-loader';
 import { ScrollWorld } from './scroll-world/scroll-world';
 import { initScrollFx } from './scroll-world/scroll-fx';
@@ -39,6 +40,7 @@ import { initScrollFx } from './scroll-world/scroll-fx';
     AboutSectionComponent,
     ProjectsSection,
     Messervices,
+    CertificationsSection,
     ContactSectionComponent,
     FooterComponent,
   ],

@@ -29,6 +29,7 @@ const fr = {
     home: 'Accueil',
     about: 'À propos',
     projects: 'Projets',
+    certifications: 'Certifs',
     services: 'Services',
     contact: 'Contact',
     brandAria: "Retour à l'accueil",
@@ -202,6 +203,32 @@ const fr = {
         description: "Des workflows n8n qui relient vos outils entre eux : formulaires, emails, bases de données et API. Les tâches répétitives tournent seules, à heure fixe ou au déclenchement d'un webhook.",
       },
     ] as ServiceText[],
+  },
+
+  certifications: {
+    label: 'Certifications',
+    title: 'Certifications',
+    subtitle: "Les formations que j'ai validées. Chaque certificat se vérifie en un clic auprès de l'organisme qui l'a délivré.",
+    item: '1 élément',
+    status: 'Exécution réussie',
+    holder: 'Titulaire',
+    idLabel: 'ID du certificat',
+    copy: "Copier l'ID du certificat",
+    copied: 'ID copié',
+    verify: 'Vérifier le certificat',
+    newTab: 'nouvel onglet',
+    items: [
+      {
+        name: 'n8n Quickstart',
+        issuer: 'n8n',
+        date: '20 novembre 2026',
+        steps: [
+          { title: 'Formation', detail: 'Cours n8n Quickstart (QS101)' },
+          { title: 'Évaluation', detail: 'Note de passage obtenue' },
+          { title: 'Certificat', detail: 'Délivré par n8n le 20 novembre 2026' },
+        ],
+      },
+    ],
   },
 
   contact: {
