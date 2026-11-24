@@ -170,7 +170,7 @@ export const PROJETS: Projet[] = [
   // ────────────────────────────────────────────────────────────
   {
     id: 'banque',
-    titre: 'Mini gestion bancaire',
+    titre: 'QALF banque',
     resume:
       'Gestion de comptes bancaires : virements entre comptes et mise à jour des comptes, avec trois rôles (administrateur, utilisateur, caissière).',
     fonctionnalites: [
@@ -179,7 +179,7 @@ export const PROJETS: Projet[] = [
       'Accès par rôle : administrateur, utilisateur et caissière, sécurisé par JWT.',
     ],
     image: '/bank.jpg',
-    galerie: ['bank.jpg','/banque/home.png','/banque/formulaire.png'],
+    galerie: ['bank.jpg','/banque/home.png','/banque/formulaire.png','/banque/dashboard.png'],
     demo: 'https://projet-banque-front.vercel.app/',
     // ⚠ Même dépôt que le projet laboratoire : à corriger si besoin
     code: 'https://github.com/damso667/mon-projet-frontend.git',
