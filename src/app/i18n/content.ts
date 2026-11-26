@@ -12,6 +12,15 @@
 
 export type Lang = 'fr' | 'en';
 
+export interface TimelineItem {
+  type: 'experience' | 'formation';
+  period: string;
+  title: string;
+  organization: string;
+  description: string;
+  tags: string[];
+}
+
 export interface ServiceText {
   title: string;
   description: string;
@@ -90,38 +99,60 @@ const fr = {
       "Plus récemment, j'ai construit <strong>PresenceNCL</strong>, une application de pointage par QR code : API Spring Boot, application mobile Ionic, base PostgreSQL et déploiement continu avec GitHub Actions.",
     ],
     journeyTitle: 'Mon parcours',
+    // Une étape du parcours. `type` : 'experience' ou 'formation'.
+    // `tags` : technologies affichées en badges (jamais traduites).
+    // L'ordre ici est l'ordre d'affichage : la plus récente en premier.
+    typeExperience: 'Expérience',
+    typeFormation: 'Formation',
+    experiencesPlural: 'expériences',
+    formationsPlural: 'formations',
+    experienceSingular: 'expérience',
+    formationSingular: 'formation',
     timeline: [
       {
-        period: 'Juin 2026 - Sept 2026',
-        title: 'Stage Profetionnel - Développeur Backend',
+        type: 'experience',
+        period: 'sept – aujourd\'hui. 2026',
+        title: 'Stage professionnel : développeur backend à temps partiel',
         organization: 'NCL Unlimited, Yaoundé',
-        description: 'Participation à la conception backend de lapplication mobile HEMLE, avec Express et PostgreSQL(Supabase) et Mise en place d\'automatisation de flux de travail avec n8n pour la gestion des données et des notifications.',
+        description:
+          "Participation à la conception du backend de l'application mobile HEMLE, et automatisation de la gestion des données et des notifications avec n8n.",
+        tags: ['Express', 'PostgreSQL', 'Supabase', 'n8n'],
       },
       {
-        period: 'Juin 2026 - Sept 2026',
-        title: 'Stage Profetionnel - Développeur Backend',
+        type: 'experience',
+        period: 'Juin – sept. 2026',
+        title: 'Stage professionnel : développeur backend',
         organization: 'Stevo Digital, Yaoundé',
-        description: 'Participation à la conception backend d’une application web Affricaine AfriConnect, avec Express et PostgreSQL(Supabase) et Mise en place d\'automatisation de flux de travail avec n8n pour la gestion des données et des notifications.',
+        description:
+          "Participation à la conception du backend d'AfriConnect, une application web africaine, et automatisation de la gestion des données et des notifications avec n8n.",
+        tags: ['Express', 'PostgreSQL', 'Supabase', 'n8n'],
       },
+      
       {
+        type: 'formation',
         period: '2026',
         title: 'BTS Génie Logiciel',
         organization: 'ISMAT, Yaoundé (Cameroun)',
         description: 'Développement logiciel, algorithmique, bases de données, réseaux et gestion de projet.',
+        tags: [],
       },
       {
-        period: 'Juin 2025 - Sept 2025',
-        title: 'Stage Academique- Développeur web',
+        type: 'experience',
+        period: 'Juin – sept. 2025',
+        title: 'Stage académique : développeur web',
         organization: 'MCA Conseils Sarl, Yaoundé',
-        description: 'Développement d’une application de gestion de laboratoire hospitalier, avec Spring Boot, Angular et PostgreSQL.',
+        description: "Développement d'une application de gestion de laboratoire hospitalier.",
+        tags: ['Spring Boot', 'Angular', 'PostgreSQL'],
       },
       {
+        type: 'formation',
         period: '2024',
         title: 'Baccalauréat scientifique',
         organization: "Lycée d'Ekorezok",
         description: 'Série scientifique, dominante mathématiques.',
+        tags: [],
       },
-    ],
+    ] as TimelineItem[],
     frontend: 'Frontend et mobile',
     backend: 'Backend et API',
     tools: 'Bases de données et outils',

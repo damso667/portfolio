@@ -27,34 +27,6 @@
           }
         </div>
 
-        <!-- Timeline parcours -->
-        <div class="timeline animate-on-scroll anim-left">
-          <h3 class="subsection-title">{{ i18n.t().about.journeyTitle }}</h3>
-
-          <div class="timeline-list">
-            <div *ngFor="let item of timeline" class="timeline-item" [class.timeline-work]="item.type === 'work'"
-              [class.timeline-academic]="item.type === 'academic'">
-
-              <!-- Icône + ligne verticale -->
-              <div class="timeline-icon-wrap">
-                <div class="timeline-icon">
-                  <i [class]="item.icon"></i>
-                </div>
-                <div class="timeline-line"></div>
-              </div>
-
-              <!-- Contenu -->
-              <div class="timeline-content">
-                <span class="timeline-period">{{ item.period }}</span>
-                <h4 class="timeline-title">{{ item.title }}</h4>
-                <span class="timeline-org">{{ item.organization }}</span>
-                <p class="timeline-desc">{{ item.description }}</p>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
       </div>
 
       <!-- ════════════════════════════
@@ -120,6 +92,56 @@
           </div>
         </div>
 
+      </div>
+    </div>
+
+    <!-- ════════════════════════════
+         PARCOURS : frise pilotée par le défilement (GSAP)
+         À gauche (ordinateur) : l'année de l'étape active, fixée
+         À droite : les étapes, reliées par un rail qui se remplit
+         ════════════════════════════ -->
+    <div class="journey">
+
+      <aside class="journey-aside">
+        <h3 class="subsection-title">{{ i18n.t().about.journeyTitle }}</h3>
+        <!-- Rempli par scroll-fx (GSAP) ; data-year sert de repli sans animation -->
+        <div class="journey-year" aria-hidden="true" [attr.data-year]="timeline[0]?.year"></div>
+        <p class="journey-count">
+          <span><i class="fa-solid fa-briefcase" aria-hidden="true"></i> {{ experienceCount }} {{ experienceCount > 1 ? i18n.t().about.experiencesPlural : i18n.t().about.experienceSingular }}</span>
+          <span><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> {{ formationCount }} {{ formationCount > 1 ? i18n.t().about.formationsPlural : i18n.t().about.formationSingular }}</span>
+        </p>
+      </aside>
+
+      <div class="journey-track">
+        <span class="journey-rail" aria-hidden="true"><span class="journey-fill"></span></span>
+
+        <ol class="journey-list">
+
+        @for (item of timeline; track $index) {
+          <li class="journey-step" [class.is-formation]="item.type === 'formation'" [attr.data-year]="item.year">
+            <span class="journey-node" aria-hidden="true"><i [class]="item.icon"></i></span>
+
+            <div class="journey-card">
+              <div class="journey-meta">
+                <span class="journey-period">{{ item.period }}</span>
+                <span class="journey-type">
+                  {{ item.type === 'formation' ? i18n.t().about.typeFormation : i18n.t().about.typeExperience }}
+                </span>
+              </div>
+              <h4 class="journey-title">{{ item.title }}</h4>
+              <p class="journey-org">{{ item.organization }}</p>
+              <p class="journey-desc">{{ item.description }}</p>
+              @if (item.tags.length) {
+                <ul class="journey-tags">
+                  @for (tag of item.tags; track tag) {
+                    <li>{{ tag }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          </li>
+        }
+        </ol>
       </div>
     </div>
 

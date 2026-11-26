@@ -88,105 +88,6 @@
   margin-bottom: 20px;
 }
 
-/* ── Timeline ── */
-.timeline-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.timeline-item {
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 16px;
-}
-
-/* ── Icône + ligne verticale ── */
-.timeline-icon-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.timeline-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--bg-card);
-  border: 1px solid var(--glass-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 1;
-}
-
-/* Couleur de l'icône selon le type */
-.timeline-academic .timeline-icon {
-  color: var(--text-primary);
-  border-color: var(--accent-border);
-}
-
-.timeline-work .timeline-icon {
-  color: var(--text-primary);
-  border-color: var(--accent-border);
-}
-
-/* Ligne verticale entre les étapes */
-.timeline-line {
-  flex: 1;
-  width: 1px;
-  background: var(--accent-border);
-  margin: 4px 0;
-}
-
-/* Masque la ligne du dernier élément */
-.timeline-item:last-child .timeline-line {
-  display: none;
-}
-
-/* ── Contenu de chaque étape ── */
-.timeline-content {
-  padding-bottom: 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.timeline-item:last-child .timeline-content {
-  padding-bottom: 0;
-}
-
-.timeline-period {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
-.timeline-title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 2px 0;
-}
-
-.timeline-org {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.timeline-desc {
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--text-muted);
-  margin-top: 6px;
-}
-
 /* ============================================================
    COLONNE DROITE — Compétences
    ============================================================ */
@@ -349,7 +250,7 @@
    TEXTES JUSTIFIÉS (uniquement ceux qui ne sont pas centrés)
    ============================================================ */
 .about-bio p,
-.timeline-desc,
+.journey-desc,
 .card-body p {
   text-align: justify;
   /* Césure automatique (suit <html lang>) : évite les grands blancs */
@@ -361,8 +262,274 @@
 /* Colonnes trop étroites sur téléphone : la justification y creuse
    de grands blancs, on garde un alignement à gauche */
 @media (max-width: 480px) {
-  .timeline-desc,
+  .journey-desc,
   .card-body p {
     text-align: left;
+  }
+}
+
+/* ============================================================
+   PARCOURS — frise pilotée par le défilement (GSAP ScrollTrigger)
+
+   Sans JavaScript ou avec "animations réduites", tout est
+   visible et le rail est plein. Quand scroll-fx prend la main,
+   il pose .is-live sur .journey : les étapes non atteintes
+   s'estompent, l'étape active s'allume et l'année défile.
+   ============================================================ */
+.journey {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+  gap: clamp(32px, 6vw, 80px);
+  margin-top: clamp(72px, 10vw, 120px);
+}
+
+/* ── Colonne de gauche : titre + année fixée pendant le défilement ── */
+.journey-aside {
+  position: sticky;
+  top: 120px;
+  align-self: start;
+}
+
+.journey-year {
+  display: flex;
+  height: 1em;
+  margin: 8px 0 20px;
+  overflow: hidden;
+  font-size: clamp(5rem, 10vw, 8.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Repli sans animation : l'année de la première étape */
+.journey-year::before {
+  content: attr(data-year);
+}
+
+.journey.is-live .journey-year::before {
+  content: none;
+}
+
+.journey-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.journey-count i {
+  margin-right: 6px;
+  font-size: 0.75rem;
+}
+
+/* ── Rail + étapes ── */
+.journey-track {
+  position: relative;
+  padding-left: 52px;
+}
+
+.journey-rail {
+  position: absolute;
+  left: 17px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent-border);
+  overflow: hidden;
+}
+
+.journey-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--text-primary);
+  transform-origin: top center;
+}
+
+.journey-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.journey-step {
+  position: relative;
+}
+
+/* Pastille sur le rail */
+.journey-node {
+  position: absolute;
+  left: -52px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-border);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.journey-step.is-active .journey-node {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-primary);
+  box-shadow: 0 0 0 6px var(--accent-glow);
+}
+
+/* Carte de l'étape */
+.journey-card {
+  padding: 18px 22px 20px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease, opacity 0.45s ease;
+}
+
+/* On estompe le contenu (pas la carte : GSAP anime son opacité à l'entrée) */
+.journey-card > * {
+  transition: opacity 0.45s ease;
+}
+
+.journey.is-live .journey-step:not(.is-active) .journey-card > * {
+  opacity: 0.45;
+}
+
+.journey-step.is-active .journey-card {
+  background: var(--bg-card);
+  border-color: var(--glass-border);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.journey-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.journey-period {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.journey-type {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.journey-step.is-formation .journey-type {
+  border-style: dashed;
+}
+
+.journey-title {
+  margin: 10px 0 2px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.journey-org {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.journey-desc {
+  margin-top: 10px;
+  max-width: 62ch;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.journey-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.journey-tags li {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+/* ── Tablette / mobile : une colonne, pas d'année fixe ── */
+@media (max-width: 900px) {
+  .journey {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .journey-aside {
+    position: static;
+  }
+
+  .journey-year {
+    display: none;
+  }
+
+  .journey-count {
+    margin-top: -8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .journey-track {
+    padding-left: 40px;
+  }
+
+  .journey-rail {
+    left: 13px;
+  }
+
+  .journey-node {
+    left: -40px;
+    top: 16px;
+    width: 28px;
+    height: 28px;
+    font-size: 0.68rem;
+  }
+
+  .journey-card {
+    padding: 14px 16px 16px;
+  }
+
+  .journey-list {
+    gap: 8px;
+  }
+
+  .journey-desc {
+    font-size: 0.88rem;
+  }
+
+  .journey-title {
+    font-size: 1.02rem;
   }
 }

@@ -58,16 +58,24 @@ export class AboutSectionComponent {
 
   ];
 
-  // ── Parcours : les textes sont dans i18n/content.ts (about.timeline),
-  //    ici seulement l'icône et le type de chaque étape, dans le même ordre ──
-  readonly timelineMeta = [
-    { icon: 'fa-solid fa-graduation-cap', type: 'academic' },
-    { icon: 'fa-solid fa-briefcase',      type: 'work' },
-    { icon: 'fa-solid fa-graduation-cap', type: 'academic' },
-  ];
-
+  // ── Parcours : tout se règle dans i18n/content.ts (about.timeline) ──
+  //    L'animation au défilement (GSAP ScrollTrigger) est dans
+  //    scroll-world/scroll-fx.ts, partie "Parcours".
   get timeline() {
-    return this.i18n.t().about.timeline.map((item, i) => ({ ...item, ...this.timelineMeta[i] }));
+    return this.i18n.t().about.timeline.map((item) => ({
+      ...item,
+      // Année affichée en grand : la dernière année écrite dans la période
+      year: item.period.match(/\d{4}/g)?.pop() ?? '',
+      icon: item.type === 'formation' ? 'fa-solid fa-graduation-cap' : 'fa-solid fa-briefcase',
+    }));
+  }
+
+  get experienceCount(): number {
+    return this.timeline.filter((i) => i.type === 'experience').length;
+  }
+
+  get formationCount(): number {
+    return this.timeline.filter((i) => i.type === 'formation').length;
   }
 
   // ── Tooltip actif (nom de la compétence survolée) ──

@@ -87,11 +87,16 @@ async function main() {
   );
 }
 
+/** Clés jamais traduites (même liste que CLES_NON_TRADUITES dans i18n.service.ts) */
+const CLES_NON_TRADUITES = new Set(['type', 'tags']);
+
 /** Ajoute à `set` toutes les chaînes d'un objet (récursif) */
 function collecter(valeur, set) {
   if (typeof valeur === 'string') set.add(valeur);
   else if (Array.isArray(valeur)) valeur.forEach((v) => collecter(v, set));
-  else if (valeur && typeof valeur === 'object') Object.values(valeur).forEach((v) => collecter(v, set));
+  else if (valeur && typeof valeur === 'object') {
+    for (const [k, v] of Object.entries(valeur)) if (!CLES_NON_TRADUITES.has(k)) collecter(v, set);
+  }
 }
 
 /** Traduit un texte (découpé en phrases s'il est long), en gardant les espaces au bord */

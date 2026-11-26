@@ -29,13 +29,16 @@ export function traduireEn(texte: string): string {
   return DICT_EN[texte] ?? texte;
 }
 
+/** Clés dont la valeur n'est jamais traduite (identifiants, technologies) */
+export const CLES_NON_TRADUITES = new Set(['type', 'tags']);
+
 /** Copie d'un objet où chaque texte est passé dans `fn` */
 function mapTextes<T>(valeur: T, fn: (s: string) => string): T {
   if (typeof valeur === 'string') return fn(valeur) as T;
   if (Array.isArray(valeur)) return valeur.map((v) => mapTextes(v, fn)) as T;
   if (valeur && typeof valeur === 'object') {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(valeur)) out[k] = mapTextes(v, fn);
+    for (const [k, v] of Object.entries(valeur)) out[k] = CLES_NON_TRADUITES.has(k) ? v : mapTextes(v, fn);
     return out as T;
   }
   return valeur;

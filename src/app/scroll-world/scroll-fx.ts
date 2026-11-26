@@ -228,6 +228,9 @@ export function initScrollFx(): () => void {
           );
         });
 
+      // ── 5. Parcours : frise pilotée par le défilement ──
+      cleanups.push(initJourney());
+
       // Les déclencheurs ont été créés hors de l'ordre de la page
       // (et les épinglages ajoutent de la hauteur) : on recalcule
       ScrollTrigger.sort();
@@ -251,4 +254,112 @@ export function initScrollFx(): () => void {
 
 function refresh(): void {
   ScrollTrigger.refresh();
+}
+
+// ============================================================
+// PARCOURS — inspiré des démos ScrollTrigger de gsap.com
+//  - le rail se remplit au rythme du défilement (scrub)
+//  - chaque étape entre en scène quand on l'atteint
+//    (révélation en clip-path, pastille qui "pop", badges en cascade)
+//  - l'étape au centre de l'écran s'allume et l'année, fixée à
+//    gauche, tourne comme un compteur à rouleaux
+// Renvoie la fonction de nettoyage.
+// ============================================================
+function initJourney(): () => void {
+  const journey = document.querySelector<HTMLElement>('.journey');
+  const track = journey?.querySelector<HTMLElement>('.journey-track');
+  const fill = journey?.querySelector<HTMLElement>('.journey-fill');
+  const yearBox = journey?.querySelector<HTMLElement>('.journey-year');
+  if (!journey || !track || !fill || !yearBox) return () => {};
+
+  const steps = gsap.utils.toArray<HTMLElement>('.journey-step', journey);
+  journey.classList.add('is-live');
+
+  // ── Compteur à rouleaux : une colonne de 0 à 9 par chiffre ──
+  const firstYear = steps[0]?.dataset['year'] || yearBox.dataset['year'] || '';
+  const strips = firstYear.split('').map(() => {
+    const col = document.createElement('span');
+    col.className = 'yr-col';
+    const strip = document.createElement('span');
+    strip.className = 'yr-strip';
+    for (let d = 0; d <= 9; d++) {
+      const digit = document.createElement('span');
+      digit.textContent = String(d);
+      strip.appendChild(digit);
+    }
+    col.appendChild(strip);
+    yearBox.appendChild(col);
+    return strip;
+  });
+
+  const rollTo = (year: string, instant = false) => {
+    year.split('').forEach((char, i) => {
+      const strip = strips[i];
+      if (!strip) return;
+      gsap.to(strip, {
+        yPercent: -Number(char) * 10,
+        duration: instant ? 0 : 0.9,
+        // Décalage par colonne : les chiffres tombent l'un après l'autre
+        delay: instant ? 0 : i * 0.06,
+        ease: 'expo.out',
+        overwrite: true,
+      });
+    });
+  };
+
+  let active = -1;
+  const setActive = (index: number) => {
+    if (index === active || !steps[index]) return;
+    active = index;
+    steps.forEach((s, i) => s.classList.toggle('is-active', i === index));
+    rollTo(steps[index].dataset['year'] || '');
+  };
+  rollTo(firstYear, true);
+  setActive(0);
+
+  // ── Rail qui se remplit ──
+  gsap.fromTo(
+    fill,
+    { scaleY: 0 },
+    {
+      scaleY: 1,
+      ease: 'none',
+      scrollTrigger: { trigger: track, start: 'top 55%', end: 'bottom 55%', scrub: 0.6 },
+    },
+  );
+
+  steps.forEach((step, i) => {
+    const card = step.querySelector('.journey-card');
+    const node = step.querySelector('.journey-node');
+    const tags = step.querySelectorAll('.journey-tags li');
+
+    // Entrée de l'étape (rejouée à l'envers si on remonte au-dessus)
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: step, start: 'top 88%', toggleActions: 'play none none reverse' },
+    });
+    tl.fromTo(node, { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.6, ease: 'back.out(2.2)' })
+      .fromTo(
+        card,
+        { autoAlpha: 0, x: 48, clipPath: 'inset(0% 100% 0% 0% round 12px)' },
+        { autoAlpha: 1, x: 0, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.9, ease: 'expo.out' },
+        '-=0.35',
+      );
+    if (tags.length) {
+      tl.fromTo(tags, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.06, ease: 'power3.out' }, '-=0.5');
+    }
+
+    // Étape active : celle qui passe au centre de l'écran
+    ScrollTrigger.create({
+      trigger: step,
+      start: 'top 55%',
+      end: 'bottom 55%',
+      onToggle: (self) => self.isActive && setActive(i),
+    });
+  });
+
+  return () => {
+    journey.classList.remove('is-live');
+    steps.forEach((s) => s.classList.remove('is-active'));
+    yearBox.replaceChildren();
+  };
 }

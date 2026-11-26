@@ -751,3 +751,33 @@ html.gsap-on .projects-grid.is-track .project-featured .project-title {
 .si-ionic      { --si: url('/icons/ionic.svg'); }
 .si-springboot { --si: url('/icons/springboot.svg'); }
 .si-laravel    { --si: url('/icons/laravel.svg'); }
+
+/* ============================================================
+   PARCOURS — compteur à rouleaux de l'année
+   Construit en JavaScript par scroll-fx (GSAP) : ces éléments
+   n'ont pas l'attribut d'encapsulation Angular, leurs styles
+   sont donc globaux.
+   ============================================================ */
+.journey-year .yr-col {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.journey-year .yr-strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.journey-year .yr-strip span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+/* Les deux derniers chiffres en contour, comme les grands titres du site */
+.journey-year .yr-col:nth-child(n + 3) {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--text-primary);
+}
