@@ -16,6 +16,7 @@
       @for (cert of certs(); track cert.id; let ci = $index) {
         <li class="cert-run" [attr.data-index]="ci" [class.is-run]="ran().has(ci)">
 
+          @if (cert.kind === 'n8n') {
           <!-- ── Canevas : les nœuds du workflow ── -->
           <ol class="cert-canvas" [attr.aria-label]="cert.name">
             @for (step of cert.steps; track $index; let si = $index; let last = $last) {
@@ -41,16 +42,46 @@
               </li>
             }
           </ol>
+          } @else {
+          <!-- ── Défi freeCodeCamp : éditeur + panneau de tests ── -->
+          <div class="fcc-ide">
+            <div class="fcc-editor">
+              <div class="fcc-tabs">
+                <span class="fcc-tab"><i class="fa-brands fa-js" aria-hidden="true"></i> {{ cert.file }}</span>
+              </div>
+              <!-- Le code redit les tests à droite : masqué aux lecteurs d'écran -->
+              <pre class="fcc-code" aria-hidden="true"><code>@for (line of cert.code; track $index; let li = $index) {<span class="fcc-line" [style.--line]="li"><span class="fcc-ln">{{ li + 1 }}</span><span class="fcc-src">@for (tok of line; track $index) {<span [class]="'tk-' + tok[0]">{{ tok[1] }}</span>}</span></span>}</code></pre>
+            </div>
+
+            <div class="fcc-tests">
+              <div class="fcc-tests-head">
+                <h3 class="fcc-tests-title">{{ i18n.t().certifications.tests }}</h3>
+                <span class="fcc-count">{{ cert.steps.length }}/{{ cert.steps.length }} {{ i18n.t().certifications.testsPassed }}</span>
+              </div>
+              <ol class="fcc-test-list" [attr.aria-label]="cert.name">
+                @for (step of cert.steps; track $index; let si = $index) {
+                  <li class="fcc-test" [style.--step]="si">
+                    <span class="fcc-test-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    <div>
+                      <p class="fcc-test-title">{{ step.title }}</p>
+                      <p class="fcc-test-detail">{{ step.detail }}</p>
+                    </div>
+                  </li>
+                }
+              </ol>
+            </div>
+          </div>
+          }
 
           <!-- ── Barre de statut de l'exécution ── -->
           <div class="cert-status">
             <div class="cert-status-main">
               <span class="cert-status-badge">
                 <span class="cert-status-dot" aria-hidden="true"></span>
-                {{ i18n.t().certifications.status }}
+                {{ cert.status }}
               </span>
               <p class="cert-name">
-                <i class="si si-n8n" aria-hidden="true"></i>
+                <i [class]="cert.logo" aria-hidden="true"></i>
                 {{ cert.name }}
                 <span class="cert-sep" aria-hidden="true">·</span>
                 <time [attr.datetime]="cert.isoDate">{{ cert.date }}</time>

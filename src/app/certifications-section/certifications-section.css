@@ -556,3 +556,291 @@ html.webgl-on .certifications-section {
   85%  { opacity: 1; }
   100% { top: calc(100% - 8px); opacity: 0; }
 }
+
+/* ============================================================
+   CARTE FREECODECAMP — un défi freeCodeCamp
+   À gauche, l'éditeur : le certificat écrit comme un objet
+   JavaScript. À droite, le panneau de tests.
+   .is-run : le code se tape ligne après ligne, puis chaque test
+   passe au vert, puis la barre de statut s'allume (même tempo
+   que la carte n8n : 3 × --beat).
+   Avant .is-run tout reste lisible, seulement atténué.
+   ============================================================ */
+.fcc-ide {
+  --type: 0.32s;           /* durée de frappe d'une ligne */
+  --line-gap: 0.075s;      /* décalage entre deux lignes */
+  --tests-start: 0.95s;    /* les tests démarrent quand le code est écrit */
+  --test-gap: 0.42s;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+/* ── Éditeur ── */
+.fcc-editor {
+  min-width: 0;
+  border-right: 1px solid var(--accent-border);
+  background: var(--bg-secondary);
+}
+
+.fcc-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--accent-border);
+}
+
+.fcc-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-right: 1px solid var(--accent-border);
+  border-bottom: 2px solid var(--text-primary);
+  margin-bottom: -1px;
+  background: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-primary);
+}
+
+.fcc-tab i {
+  color: #f7df1e;
+}
+
+.fcc-code {
+  margin: 0;
+  padding: 24px 0 28px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.85;
+  scrollbar-width: thin;
+}
+
+.fcc-line {
+  display: flex;
+  min-height: 1.85em;
+  padding-right: 24px;
+}
+
+.fcc-ln {
+  flex: 0 0 52px;
+  padding-right: 18px;
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.fcc-src {
+  white-space: pre;
+  opacity: 0.45;
+  transition: opacity 0.3s ease;
+}
+
+.is-run .fcc-src {
+  opacity: 1;
+}
+
+/* Coloration : monochrome, les jetons se distinguent par graisse et intensité */
+.tk-kw   { color: var(--text-primary); font-weight: 700; }
+.tk-fn   { color: var(--text-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent-border); }
+.tk-prop { color: var(--text-secondary); }
+.tk-str  { color: var(--text-primary); }
+.tk-num  { color: var(--text-primary); font-weight: 700; }
+.tk-punc { color: var(--text-secondary); }
+.tk-txt  { color: var(--text-primary); }
+
+/* ── Panneau de tests ── */
+.fcc-tests {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-image: radial-gradient(circle, rgba(var(--code-accent-rgb), 0.1) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+.fcc-tests-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--accent-border);
+  background: var(--bg-card);
+}
+
+.fcc-tests-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.fcc-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
+  transition-delay: calc(3 * var(--beat));
+}
+
+.is-run .fcc-count {
+  opacity: 1;
+}
+
+.fcc-test-list {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  padding: 20px 16px 24px;
+}
+
+.fcc-test {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  transition: background-color 0.5s var(--ease-out);
+  transition-delay: calc(var(--tests-start) + var(--step) * var(--test-gap));
+}
+
+.is-run .fcc-test {
+  background-color: var(--glass-bg);
+}
+
+/* Pastille : cercle en pointillés (en attente) → plein avec coche (réussi) */
+.fcc-test-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--dim);
+  color: var(--bg-primary);
+  font-size: 0.72rem;
+  transition:
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out);
+  transition-delay: calc(var(--tests-start) + var(--step) * var(--test-gap));
+}
+
+.fcc-test-icon i {
+  scale: 0;
+  transition: scale 0.45s var(--ease-out);
+  transition-delay: calc(var(--tests-start) + var(--step) * var(--test-gap) + 0.08s);
+}
+
+.is-run .fcc-test-icon {
+  border-style: solid;
+  border-color: var(--text-primary);
+  background-color: var(--text-primary);
+}
+
+.is-run .fcc-test-icon i {
+  scale: 1;
+}
+
+.fcc-test-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.fcc-test-detail {
+  margin-top: 3px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ── Animations (seulement si l'utilisateur les accepte) ── */
+@media (prefers-reduced-motion: no-preference) {
+  /* Frappe : chaque ligne se dévoile de gauche à droite, par à-coups */
+  .is-run .fcc-src {
+    animation: fcc-type var(--type) steps(18, end) both;
+    animation-delay: calc(var(--line) * var(--line-gap));
+  }
+
+  /* Pendant son exécution, le test pulse avant de passer au vert */
+  .is-run .fcc-test-icon::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-primary);
+    opacity: 0;
+    animation: fcc-ping 0.6s var(--ease-out) both;
+    animation-delay: calc(var(--tests-start) + var(--step) * var(--test-gap));
+  }
+}
+
+@keyframes fcc-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes fcc-ping {
+  0%   { opacity: 0.9; scale: 0.8; }
+  100% { opacity: 0;   scale: 1.6; }
+}
+
+/* ── Tablette / mobile : l'éditeur au-dessus des tests ── */
+@media (max-width: 860px) {
+  .fcc-ide {
+    grid-template-columns: 1fr;
+  }
+
+  .fcc-editor {
+    border-right: none;
+    border-bottom: 1px solid var(--accent-border);
+  }
+}
+
+@media (max-width: 720px) {
+  .fcc-code {
+    padding: 18px 0 20px;
+    font-size: 0.76rem;
+  }
+
+  .fcc-ln {
+    flex-basis: 40px;
+    padding-right: 14px;
+  }
+
+  .fcc-tests-head {
+    padding: 12px 16px;
+  }
+
+  .fcc-test-list {
+    padding: 12px 8px 16px;
+  }
+
+  .fcc-test {
+    gap: 12px;
+    padding: 12px 10px;
+  }
+}
+
+/* Le logo freeCodeCamp "(🔥)" est large et bas : il lui faut plus de place */
+.cert-name .si-freecodecamp {
+  width: 1.7em;
+  height: 1.2em;
+  font-size: 1.1rem;
+}
+
+/* La date passe sous le nom du certificat : un nom long ne laisse
+   plus de séparateur "·" orphelin en bout de ligne */
+.cert-sep {
+  display: none;
+}
+
+.cert-name time {
+  flex-basis: 100%;
+}

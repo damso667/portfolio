@@ -781,3 +781,5 @@ html.gsap-on .projects-grid.is-track .project-featured .project-title {
   color: transparent;
   -webkit-text-stroke: 1.5px var(--text-primary);
 }
+
+.si-freecodecamp { --si: url('/icons/freecodecamp.svg'); }
