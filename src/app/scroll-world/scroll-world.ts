@@ -17,18 +17,27 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { ScrollScene } from './scroll-scene';
 import { I18nService } from '../i18n/i18n.service';
+import { provideScene } from './scene-bridge';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Logo 3D de chaque section (0 = Angular, 1 = Java) et son placement (desktop / mobile)
-const CHAPTERS = [
+// Logo 3D de chaque section (0 = Angular, 1 = Java) et son placement (desktop / mobile).
+// `stage` : la section a son propre objet 3D (morphing de particules) ; le logo est alors masqué (s: 0).
+const CHAPTERS: readonly {
+  id: string;
+  key: 'home' | 'about' | 'projects' | 'certifications' | 'services' | 'contact';
+  logo: number;
+  stage?: 'cert' | 'svc';
+  desktop: { x: number; y: number; s: number };
+  mobile: { x: number; y: number; s: number };
+}[] = [
   { id: 'accueil', key: 'home', logo: 0, desktop: { x: 3.4, y: 0.2, s: 1 }, mobile: { x: 0, y: 2.2, s: 0.7 } },
   { id: 'apropos', key: 'about', logo: 1, desktop: { x: -3.6, y: 0, s: 0.85 }, mobile: { x: 1.6, y: 2.6, s: 0.55 } },
   { id: 'projets', key: 'projects', logo: 0, desktop: { x: 3.8, y: -0.6, s: 0.75 }, mobile: { x: -1.6, y: 2.8, s: 0.5 } },
-  { id: 'certifications', key: 'certifications', logo: 1, desktop: { x: 3.6, y: 2.2, s: 0.6 }, mobile: { x: 0, y: 3, s: 0.45 } },
-  { id: 'services', key: 'services', logo: 1, desktop: { x: 0, y: 2.4, s: 0.65 }, mobile: { x: 0, y: 3, s: 0.5 } },
+  { id: 'certifications', key: 'certifications', logo: 1, stage: 'cert', desktop: { x: 3.6, y: 2.2, s: 0 }, mobile: { x: 0, y: 3, s: 0 } },
+  { id: 'services', key: 'services', logo: 1, stage: 'svc', desktop: { x: 0, y: 2.4, s: 0 }, mobile: { x: 0, y: 3, s: 0 } },
   { id: 'contact', key: 'contact', logo: 0, desktop: { x: -3.4, y: -0.2, s: 1.1 }, mobile: { x: 0, y: 2.6, s: 0.65 } },
-] as const;
+];
 
 @Component({
   selector: 'app-scroll-world',
@@ -110,6 +119,8 @@ export class ScrollWorld implements AfterViewInit, OnDestroy {
               coreY: target.y,
               coreScale: target.s,
               logo: chapter.logo,
+              certVisible: chapter.stage === 'cert' ? 1 : 0,
+              svcVisible: chapter.stage === 'svc' ? 1 : 0,
               duration: reducedMotion ? 0 : 1.6,
               ease: 'power3.inOut',
               overwrite: true,
@@ -124,6 +135,8 @@ export class ScrollWorld implements AfterViewInit, OnDestroy {
     // Ces déclencheurs peuvent être créés après les épinglages : on recalcule
     ScrollTrigger.sort();
     ScrollTrigger.refresh();
+
+    provideScene(scene);
 
     window.addEventListener('resize', this.onResize);
     window.addEventListener('pointermove', this.onPointerMove, { passive: true });
@@ -168,6 +181,7 @@ export class ScrollWorld implements AfterViewInit, OnDestroy {
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('pointermove', this.onPointerMove);
     document.removeEventListener('visibilitychange', this.onVisibility);
+    provideScene(null);
     this.scene?.dispose();
     document.documentElement.classList.remove('webgl-on');
   }
