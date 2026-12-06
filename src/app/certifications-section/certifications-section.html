@@ -20,6 +20,8 @@
 
       <div class="cert-panels" [attr.aria-live]="pinned() ? 'polite' : null">
         @for (cert of certs(); track cert.id; let ci = $index) {
+          <!-- Mode liste : place du logo 3D au-dessus du panneau -->
+          <div class="cert-slot" [attr.data-index]="ci" aria-hidden="true"></div>
           <article class="cert-panel glass"
             [attr.data-index]="ci"
             [class.is-shown]="pinned() && ci === shown()"

@@ -1,5 +1,5 @@
 import { PointsMaterial } from 'three';
-import { BURST_RADIUS, morphInto, ParticleMorph } from './particle-morph';
+import { BURST_RADIUS, morphInto, ParticleMorph, plateau } from './particle-morph';
 import { rng } from './shapes';
 
 // 2 points par forme
@@ -46,6 +46,34 @@ describe('morphInto', () => {
     const out = new Float32Array([9, 9, 9, 9, 9, 9]);
     morphInto(out, [], BURST, 0.5);
     close(out, [9, 9, 9, 9, 9, 9]);
+  });
+});
+
+describe('plateau', () => {
+  it('garde la forme entière au début et à la fin de chaque transition', () => {
+    expect(plateau(0, 0.3)).toBe(0);
+    expect(plateau(0.2, 0.3)).toBe(0);
+    expect(plateau(0.8, 0.3)).toBe(1);
+    expect(plateau(1.85, 0.3)).toBe(2);
+  });
+
+  it('passe par le milieu au milieu de la transition', () => {
+    expect(plateau(0.5, 0.3)).toBeCloseTo(0.5, 6);
+    expect(plateau(1.5, 0.3)).toBeCloseTo(1.5, 6);
+  });
+
+  it('est croissante et continue entre deux formes', () => {
+    let prev = 0;
+    for (let v = 0; v <= 2; v += 0.01) {
+      const p = plateau(v, 0.3);
+      expect(p).toBeGreaterThanOrEqual(prev);
+      expect(p - prev).toBeLessThan(0.05);
+      prev = p;
+    }
+  });
+
+  it('valeur entière : inchangée', () => {
+    expect(plateau(2, 0.3)).toBe(2);
   });
 });
 

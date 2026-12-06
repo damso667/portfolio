@@ -123,7 +123,8 @@ export class ScrollWorld implements AfterViewInit, OnDestroy {
               svcVisible: chapter.stage === 'svc' ? 1 : 0,
               duration: reducedMotion ? 0 : 1.6,
               ease: 'power3.inOut',
-              overwrite: true,
+              // 'auto' : ne coupe que les mêmes propriétés (pas le morphing des sections)
+              overwrite: 'auto',
               onUpdate: () => { if (reducedMotion) scene.renderOnce(); },
             });
             this.zone.run(() => (this.chapterIndex = index));

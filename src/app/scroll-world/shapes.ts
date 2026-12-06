@@ -290,7 +290,7 @@ export function proceduralShape(name: ProceduralShape, count: number, random: Ra
 
 export function svgShape(svgText: string, count: number, random: Random = Math.random): Float32Array {
   const data = new SVGLoader().parse(svgText);
-  const shapes = data.paths.flatMap((path) => SVGLoader.createShapes(path));
+  const shapes = data.paths.flatMap((path) => path.toShapes());
   const geometry = new ShapeGeometry(shapes);
   const pos = geometry.getAttribute('position');
   const index = geometry.getIndex();

@@ -17,10 +17,7 @@
   overflow: hidden;
 }
 
-/* La scène 3D doit rester visible derrière le verre */
-html.webgl-on .certifications-section {
-  background-color: color-mix(in srgb, var(--bg-primary) 60%, transparent);
-}
+/* Fond translucide quand la scène 3D est active : voir styles.css (html.webgl-on) */
 
 .certifications-section::before {
   content: '';
@@ -68,6 +65,18 @@ html.webgl-on .certifications-section {
   margin-inline: auto;
 }
 
+/* Place du logo 3D au-dessus de chaque panneau (seulement si la scène 3D tourne) */
+.cert-slot {
+  display: none;
+}
+
+:host-context(.webgl-on) .cert-stage:not(.is-pinned) .cert-slot {
+  display: block;
+  height: 34vh;
+  min-height: 200px;
+  margin-bottom: -24px;
+}
+
 /* ============================================================
    MISE EN PAGE — épinglée
    ============================================================ */
@@ -94,6 +103,10 @@ html.webgl-on .certifications-section {
 /* Tous les panneaux dans la même case : seul .is-shown est visible */
 .is-pinned .cert-panel {
   grid-area: 1 / 1;
+}
+
+.is-pinned .cert-slot {
+  display: none;
 }
 
 .is-pinned .cert-panel:not(.is-shown) {

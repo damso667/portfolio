@@ -162,7 +162,9 @@ export class CertificationsSection implements AfterViewInit, OnDestroy {
     this.swap = undefined;
     const from = this.shown();
     if (target === from) {
-      gsap.set(this.lines(from), { clearProps: 'all' });
+      // Transition interrompue sur place : on rend au panneau son état normal
+      const lines = this.lines(from);
+      if (lines.length) gsap.set(lines, { clearProps: 'all' });
       return;
     }
     if (!this.pinned()) {

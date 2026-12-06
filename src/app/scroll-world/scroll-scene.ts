@@ -400,7 +400,10 @@ export class ScrollScene {
 
     // Torsion du tunnel et rotation des logos du chemin
     this.stars.rotation.z = p * 1.6 + time * 0.01;
+    // Les logos du décor s'effacent pendant les sections mises en scène
+    const stageOn = Math.max(this.state.certVisible, this.state.svcVisible) > 0.5;
     this.waypoints.forEach((mesh, i) => {
+      mesh.visible = !stageOn;
       mesh.rotation.y += 0.004 * (i % 2 ? 1 : -1);
     });
   }

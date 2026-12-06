@@ -14,35 +14,8 @@
 
 import { BufferAttribute, BufferGeometry, Points, PointsMaterial } from 'three';
 
-export const BURST_RADIUS = 2.5;
-
-/** Accélération puis décélération (cubique) */
-function easeInOut(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-/**
- * Écrit dans `out` les positions pour la valeur `morph`
- * (bornée entre 0 et le nombre de formes − 1).
- */
-export function morphInto(out: Float32Array, shapes: Float32Array[], burst: Float32Array, morph: number): void {
-  const n = shapes.length;
-  if (n === 0) return;
-  const m = Math.min(Math.max(morph, 0), n - 1);
-  const i = Math.min(Math.floor(m), n - 1);
-  const t = m - i;
-  if (t === 0 || i === n - 1) {
-    out.set(shapes[i].subarray(0, out.length));
-    return;
-  }
-  const from = shapes[i];
-  const to = shapes[i + 1];
-  const e = easeInOut(t);
-  const push = Math.sin(Math.PI * t);
-  for (let k = 0; k < out.length; k++) {
-    out[k] = from[k] + (to[k] - from[k]) * e + burst[k] * push;
-  }
-}
+export { BURST_RADIUS, morphInto, plateau } from './morph-math';
+import { BURST_RADIUS, morphInto } from './morph-math';
 
 export class ParticleMorph {
   readonly object: Points;

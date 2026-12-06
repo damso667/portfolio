@@ -619,8 +619,13 @@ html.webgl-on .hero-section {
   background-color: color-mix(in srgb, var(--bg-primary) 55%, transparent);
 }
 
+/* Sections mises en scène : l'objet 3D en particules doit ressortir */
+html.webgl-on .certifications-section,
+html.webgl-on .services-section {
+  background-color: color-mix(in srgb, var(--bg-primary) 35%, transparent);
+}
+
 html.webgl-on .about-section,
-html.webgl-on .services-section,
 html.webgl-on .contact-section {
   background-color: color-mix(in srgb, var(--bg-primary) 72%, transparent);
 }
