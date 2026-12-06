@@ -1,21 +1,25 @@
 <!-- ============================================================
      messervices.html — Section "Mes services"
-     Panneaux en accordéon : le service actif s'ouvre en grand,
-     les autres restent en bandes. Voir messervices.ts.
+     Anneau de cartes de verre autour d'un objet 3D en particules
+     (scène partagée). Voir messervices.ts.
      ============================================================ -->
 
 <section id="services" class="services-section section">
   <div class="container">
 
-    <!-- ── En-tête + commandes ── -->
+    <!-- ── En-tête ── -->
     <div class="svc-top">
       <div class="section-header animate-on-scroll">
         <span class="section-label">{{ i18n.t().services.label }}</span>
         <h2 class="services-title">{{ i18n.t().services.title }}</h2>
         <p class="services-subtitle">{{ i18n.t().services.subtitle }}</p>
       </div>
+    </div>
 
-      <div class="svc-controls animate-on-scroll">
+    <div class="svc-stage" [class.is-pinned]="pinned()">
+
+      <!-- Compteur et flèches (restent visibles pendant l'épinglage) -->
+      <div class="svc-controls">
         <span class="svc-counter" aria-hidden="true">
           <span class="svc-counter-now">{{ pad(active() + 1) }}</span>
           <span class="svc-counter-sep"></span>
@@ -28,62 +32,34 @@
         <button type="button" class="svc-btn" (click)="next()" [attr.aria-label]="i18n.t().services.next">
           <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </button>
-        @if (!reducedMotion) {
-          <button type="button" class="svc-btn" (click)="togglePause()"
-            [attr.aria-label]="userPaused() ? i18n.t().services.play : i18n.t().services.pause"
-            [attr.aria-pressed]="userPaused()">
-            <i [class]="userPaused() ? 'fa-solid fa-play' : 'fa-solid fa-pause'" aria-hidden="true"></i>
-          </button>
-        }
       </div>
-    </div>
 
-    <!-- ── Panneaux ── -->
-    <div class="svc-panels animate-on-scroll"
-      [class.is-running]="running()"
-      (mouseenter)="hovered.set(true)"
-      (mouseleave)="hovered.set(false)"
-      (focusin)="onFocusIn($event)"
-      (focusout)="onFocusOut($event)"
-      (keydown)="onKey($event)">
+      <!-- Place de l'objet 3D (dessiné par la scène derrière la page) -->
+      <div class="svc-slot" aria-hidden="true"></div>
 
-      @for (service of services(); track $index; let i = $index) {
-        <article class="svc-panel" [class.is-active]="i === active()" [style.--i]="i">
-
-          <!-- Fond : image en niveaux de gris, couleur sur le panneau ouvert -->
-          <img class="svc-img" [src]="service.image" alt="" loading="lazy" aria-hidden="true" />
-          <div class="svc-shade" aria-hidden="true"></div>
-
-          <!-- Zone cliquable de la bande -->
-          <button type="button" class="svc-trigger"
-            (click)="select(i)"
-            [attr.aria-expanded]="i === active()"
-            [attr.aria-controls]="'svc-body-' + i">
-            <span class="svc-strip">
-              <i [class]="service.icon + ' svc-strip-icon'" aria-hidden="true"></i>
-              <span class="svc-strip-title">{{ service.title }}</span>
-              <span class="svc-strip-num" aria-hidden="true">{{ pad(i + 1) }}</span>
-            </span>
-          </button>
-
-          <!-- Contenu du panneau ouvert -->
-          <div class="svc-body" [id]="'svc-body-' + i" [attr.aria-hidden]="i !== active()">
-            <span class="svc-icon" aria-hidden="true"><i [class]="service.icon"></i></span>
-            <h3 class="svc-title">{{ service.title }}</h3>
-            <p class="svc-desc">{{ service.description }}</p>
-            <ul class="svc-tags">
-              @for (tag of service.tags; track tag) {
-                <li>{{ tag }}</li>
-              }
-            </ul>
-          </div>
-
-          <!-- Progression avant le panneau suivant -->
-          <span class="svc-progress" aria-hidden="true">
-            <span class="svc-progress-bar" (animationend)="onProgressEnd(i)"></span>
-          </span>
-        </article>
-      }
+      <ul class="svc-ring" (keydown)="onKey($event)">
+        @for (service of services(); track $index; let i = $index) {
+          <li class="svc-card glass" [attr.data-index]="i" [class.is-front]="i === active()">
+            <button type="button" class="svc-card-hit"
+              (click)="goTo(i)"
+              (focus)="onFocus(i, $event)"
+              [attr.aria-label]="i18n.t().services.goTo + ' : ' + service.title"
+              [attr.aria-current]="i === active() ? 'true' : null">
+              <span class="svc-card-icon" aria-hidden="true"><i [class]="service.icon"></i></span>
+              <span class="svc-card-num" aria-hidden="true">{{ pad(i + 1) }}</span>
+            </button>
+            <h3 class="svc-card-title">{{ service.title }}</h3>
+            <div class="svc-card-body">
+              <p class="svc-card-desc">{{ service.description }}</p>
+              <ul class="svc-card-tags">
+                @for (tag of service.tags; track tag) {
+                  <li>{{ tag }}</li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
+      </ul>
     </div>
 
   </div>

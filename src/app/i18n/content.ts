@@ -198,8 +198,7 @@ const fr = {
     subtitle: "Ce que je peux prendre en charge sur votre projet, de la première maquette jusqu'à la mise en ligne.",
     prev: 'Service précédent',
     next: 'Service suivant',
-    pause: 'Mettre le défilement en pause',
-    play: 'Reprendre le défilement',
+    goTo: 'Afficher le service',
     items: [
       {
         title: 'Développement web',
