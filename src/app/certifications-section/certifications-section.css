@@ -1,31 +1,25 @@
 /* ============================================================
    certifications-section.css — Section "Certifications"
 
-   Un certificat = une exécution de workflow n8n :
-   - canevas pointillé, trois nœuds reliés (le 1er a la forme
-     arrondie d'un nœud déclencheur n8n)
-   - .is-run (posé à l'entrée dans l'écran) : chaque nœud
-     s'exécute à son tour, la connexion se remplit et une
-     impulsion passe au nœud suivant, puis le statut s'allume
-   - mobile : le workflow se déroule de haut en bas
-   Avant .is-run tout est déjà lisible, seulement atténué.
+   Deux mises en page :
+   - par défaut (mobile, animations réduites) : panneaux de verre
+     empilés en colonne
+   - .cert-stage.is-pinned (écran large) : la zone est épinglée au
+     scroll ; à gauche une place vide où la scène 3D dessine le
+     logo en particules, à droite un seul panneau (.is-shown),
+     pastilles de navigation en bas
    ============================================================ */
 
 .certifications-section {
-  --node: 88px;
-  --col-gap: 56px;
-  --beat: 0.75s;           /* durée d'un nœud dans l'exécution */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --on: rgba(var(--code-accent-rgb), 0.9);
-  --dim: rgba(var(--code-accent-rgb), 0.18);
-
   background-color: var(--bg-primary);
   position: relative;
   overflow: hidden;
 }
 
+/* La scène 3D doit rester visible derrière le verre */
 html.webgl-on .certifications-section {
-  background-color: color-mix(in srgb, var(--bg-primary) 72%, transparent);
+  background-color: color-mix(in srgb, var(--bg-primary) 60%, transparent);
 }
 
 .certifications-section::before {
@@ -59,788 +53,306 @@ html.webgl-on .certifications-section {
   text-wrap: pretty;
 }
 
-.cert-list {
-  list-style: none;
+/* ============================================================
+   MISE EN PAGE — liste (défaut)
+   ============================================================ */
+.cert-visual,
+.cert-nav {
+  display: none;
+}
+
+.cert-panels {
   display: grid;
-  gap: 32px;
+  gap: 24px;
+  max-width: 640px;
+  margin-inline: auto;
 }
 
 /* ============================================================
-   CARTE D'EXÉCUTION
+   MISE EN PAGE — épinglée
    ============================================================ */
-.cert-run {
-  border: 1px solid var(--accent-border);
-  border-radius: 20px;
-  background: var(--bg-card);
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
-}
-
-/* ── Canevas pointillé façon éditeur de workflow ── */
-.cert-canvas {
-  list-style: none;
+.cert-stage.is-pinned {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  padding: 56px 48px 48px;
-  background-image: radial-gradient(circle, rgba(var(--code-accent-rgb), 0.13) 1px, transparent 1.4px);
-  background-size: 22px 22px;
-  background-position: 11px 11px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 540px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 48px;
+  height: calc(100vh - 120px);
+  min-height: 560px;
 }
 
-.cert-step {
-  position: relative;
+.is-pinned .cert-visual {
+  display: block;
+  grid-row: 1 / -1;
+}
+
+.is-pinned .cert-panels {
+  align-self: center;
+  max-width: none;
+  margin: 0;
+}
+
+/* Tous les panneaux dans la même case : seul .is-shown est visible */
+.is-pinned .cert-panel {
+  grid-area: 1 / 1;
+}
+
+.is-pinned .cert-panel:not(.is-shown) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.is-pinned .cert-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  grid-column: 2;
+  padding-top: 20px;
+}
+
+/* ============================================================
+   PANNEAU DE VERRE
+   ============================================================ */
+.cert-panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-/* ── Nœud ── */
-.cert-node {
-  position: relative;
-  width: var(--node);
-  height: var(--node);
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--dim);
-  border-radius: 16px;
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  font-size: 1.9rem;
-  transition:
-    border-color 0.5s var(--ease-out),
-    color 0.5s var(--ease-out),
-    box-shadow 0.6s var(--ease-out);
-  transition-delay: calc(var(--step) * var(--beat));
-}
-
-/* Déclencheur : côté gauche arrondi, comme dans l'éditeur n8n */
-.cert-node.is-trigger {
-  border-radius: calc(var(--node) / 2) 16px 16px calc(var(--node) / 2);
-}
-
-/* Le logo n8n est large et bas : on le grossit pour équilibrer */
-.cert-node .si {
-  font-size: 1.3em;
-}
-
-.cert-node-icon {
-  display: grid;
-  place-items: center;
-  transition: transform 0.5s var(--ease-out);
-  transition-delay: calc(var(--step) * var(--beat));
-}
-
-/* Poignées de connexion */
-.cert-handle {
-  position: absolute;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  margin-top: -5px;
-  border-radius: 50%;
-  background: var(--bg-card);
-  border: 1.5px solid var(--dim);
-  transition: background-color 0.4s ease, border-color 0.4s ease;
-  transition-delay: calc(var(--step) * var(--beat));
-}
-
-.cert-handle.is-in  { left: -6px; }
-.cert-handle.is-out { right: -6px; }
-.cert-step:first-child .cert-handle.is-in,
-.cert-step:last-child .cert-handle.is-out { display: none; }
-
-/* Pastille de réussite */
-.cert-node-check {
-  position: absolute;
-  top: -9px;
-  right: -9px;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--text-primary);
-  color: var(--bg-primary);
-  font-size: 0.7rem;
-  box-shadow: 0 0 0 4px var(--bg-card);
-  opacity: 0;
-  scale: 0.4;
-  transition: opacity 0.3s ease, scale 0.5s var(--ease-out);
-  transition-delay: calc(var(--step) * var(--beat) + 0.3s);
-}
-
-/* ── Texte du nœud ── */
-.cert-node-title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin-bottom: 4px;
-}
-
-.cert-node-detail {
-  font-size: 0.92rem;
-  line-height: 1.5;
-  max-width: 28ch;
-}
-
-/* ── Connexion entre deux nœuds ── */
-.cert-wire {
-  position: absolute;
-  top: calc(var(--node) / 2);
-  left: calc(var(--node) + 6px);
-  right: calc(-1 * var(--col-gap) + 6px);
-  height: 0;
-}
-
-.cert-wire-line {
-  position: absolute;
-  inset: -1px 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--dim);
-  overflow: hidden;
-}
-
-.cert-wire-line::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--on);
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform calc(var(--beat) * 0.7) var(--ease-out);
-  transition-delay: calc(var(--step) * var(--beat) + 0.25s);
-}
-
-.cert-wire-pulse {
-  position: absolute;
-  top: -4px;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--text-primary);
-  box-shadow: 0 0 12px 2px rgba(var(--code-accent-rgb), 0.45);
-  opacity: 0;
-}
-
-.cert-wire-label {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-secondary);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  transition-delay: calc(var(--step) * var(--beat) + 0.5s);
-}
-
-/* ============================================================
-   EXÉCUTION (.is-run)
-   ============================================================ */
-.is-run .cert-node {
-  border-color: var(--on);
-  color: var(--text-primary);
-  box-shadow: 0 10px 30px -12px rgba(var(--code-accent-rgb), 0.35);
-}
-
-.is-run .cert-node-icon {
-  animation: cert-tick 0.5s var(--ease-out) both;
-  animation-delay: calc(var(--step) * var(--beat));
-}
-
-.is-run .cert-handle {
-  background: var(--text-primary);
-  border-color: var(--text-primary);
-}
-
-.is-run .cert-node-check {
-  opacity: 1;
-  scale: 1;
-}
-
-.is-run .cert-wire-line::after {
-  transform: scaleX(1);
-}
-
-.is-run .cert-wire-label {
-  opacity: 1;
-}
-
-.is-run .cert-wire-pulse {
-  animation: cert-pulse calc(var(--beat) * 0.8) var(--ease-out) both;
-  animation-delay: calc(var(--step) * var(--beat) + 0.25s);
-}
-
-@keyframes cert-tick {
-  0%   { scale: 1; }
-  40%  { scale: 0.86; }
-  100% { scale: 1; }
-}
-
-@keyframes cert-pulse {
-  0%   { left: 0; opacity: 0; }
-  15%  { opacity: 1; }
-  85%  { opacity: 1; }
-  100% { left: calc(100% - 8px); opacity: 0; }
-}
-
-/* ============================================================
-   BARRE DE STATUT
-   ============================================================ */
-.cert-status {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 24px 40px;
-  padding: 24px 48px;
-  border-top: 1px solid var(--accent-border);
-  background: var(--bg-card);
-}
-
-.cert-status-main {
-  display: grid;
-  gap: 8px;
+  gap: 18px;
+  padding: 32px;
+  border-radius: 20px;
   min-width: 0;
 }
 
-.cert-status-badge {
+.cert-badge {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  width: fit-content;
+  padding: 6px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-  transition: color 0.4s ease;
-  transition-delay: calc(3 * var(--beat));
-}
-
-.cert-status-dot {
-  position: relative;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--dim);
-  transition: background-color 0.4s ease;
-  transition-delay: calc(3 * var(--beat));
-}
-
-.is-run .cert-status-badge { color: var(--text-primary); }
-.is-run .cert-status-dot   { background: var(--text-primary); }
-
-.is-run .cert-status-dot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid var(--text-primary);
-  animation: cert-ring 1.2s var(--ease-out) both;
-  animation-delay: calc(3 * var(--beat));
-}
-
-@keyframes cert-ring {
-  from { scale: 1; opacity: 0.9; }
-  to   { scale: 3; opacity: 0; }
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
 }
 
 .cert-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  line-height: 1.25;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
-.cert-name .si { align-self: center; font-size: 1.1rem; }
-
-.cert-name time {
+.cert-issuer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-secondary);
   font-size: 0.95rem;
-  font-weight: 500;
-  letter-spacing: 0;
+}
+
+.cert-issuer .si {
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.cert-sep {
+  color: var(--text-muted);
+}
+
+/* ── Frise des étapes ── */
+.cert-steps {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  padding-left: 4px;
+  position: relative;
+}
+
+.cert-steps::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--glass-border);
+}
+
+.cert-step {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+  position: relative;
+}
+
+.cert-step-dot {
+  grid-row: 1 / span 2;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+
+.cert-step-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cert-step-detail {
+  grid-column: 2;
+  font-size: 0.88rem;
   color: var(--text-secondary);
 }
 
-.cert-sep { color: var(--text-muted); font-weight: 400; }
-
 /* ── Titulaire + ID ── */
 .cert-meta {
-  display: flex;
-  gap: 32px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--glass-border);
 }
 
 .cert-meta dt {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-secondary);
   margin-bottom: 4px;
 }
 
 .cert-meta dd {
   font-size: 0.92rem;
-  font-weight: 500;
   color: var(--text-primary);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .cert-id {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .cert-id code {
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .cert-copy {
-  position: relative;
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin: -6px 0;
-  border: none;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  margin: -12px 0;
+  border: 0;
+  border-radius: 10px;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .cert-copy:hover {
-  background: var(--accent-glow);
   color: var(--text-primary);
+  background: var(--glass-bg);
 }
 
-.cert-copy::before {
-  /* zone tactile de 44 px sans élargir le bouton */
-  content: '';
-  position: absolute;
-  width: 44px;
-  height: 44px;
+.cert-copy:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
 .cert-verify {
-  white-space: nowrap;
+  align-self: flex-start;
 }
 
+/* Texte réservé aux lecteurs d'écran */
 .cert-sr {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip-path: inset(50%);
+  clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 
 /* ============================================================
-   RESPONSIVE
+   NAVIGATION (mode épinglé)
    ============================================================ */
-@media (max-width: 1024px) {
-  .cert-status {
-    grid-template-columns: 1fr auto;
-    padding: 24px 32px;
-  }
-
-  .cert-status-main { grid-column: 1 / -1; }
-  .cert-canvas { padding: 48px 32px 40px; }
-  .certifications-section { --col-gap: 40px; }
+.cert-counter {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
 }
 
-/* Workflow vertical sur mobile */
-@media (max-width: 720px) {
-  .certifications-section {
-    --node: 60px;
-  }
-
-  .cert-header { margin-bottom: 32px; }
-  .cert-title { font-size: clamp(2.2rem, 11vw, 3rem); }
-
-  .cert-run { border-radius: 16px; }
-
-  .cert-canvas {
-    grid-template-columns: 1fr;
-    row-gap: 0;
-    padding: 32px 20px 8px;
-  }
-
-  .cert-step {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 18px;
-    padding-bottom: 44px;
-  }
-
-  .cert-node {
-    flex-shrink: 0;
-    font-size: 1.4rem;
-    border-radius: 14px;
-  }
-
-  .cert-node.is-trigger {
-    border-radius: calc(var(--node) / 2) calc(var(--node) / 2) 14px 14px;
-  }
-
-  .cert-node-text { padding-top: 6px; }
-  .cert-node-detail { max-width: none; }
-
-  /* Poignées en haut / en bas */
-  .cert-handle { top: auto; margin: 0 0 0 -5px; left: 50%; right: auto; }
-  .cert-handle.is-in  { top: -6px; left: 50%; }
-  .cert-handle.is-out { bottom: -6px; right: auto; }
-
-  .cert-wire {
-    top: calc(var(--node) + 6px);
-    bottom: 6px;
-    left: calc(var(--node) / 2);
-    right: auto;
-    width: 0;
-    height: auto;
-  }
-
-  .cert-wire-line {
-    inset: 0 -1px;
-    width: 2px;
-    height: auto;
-  }
-
-  .cert-wire-line::after {
-    transform-origin: center top;
-    transform: scaleY(0);
-  }
-
-  .is-run .cert-wire-line::after { transform: scaleY(1); }
-
-  .cert-wire-pulse { top: 0; left: -4px; }
-
-  .is-run .cert-wire-pulse { animation-name: cert-pulse-y; }
-
-  .cert-wire-label {
-    bottom: auto;
-    top: 50%;
-    left: 14px;
-    translate: 0 -50%;
-  }
-
-  .cert-status {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 20px;
-  }
-
-  .cert-sep { display: none; }
-  .cert-name time { flex-basis: 100%; }
-
-  .cert-meta {
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .cert-verify { justify-content: center; }
+.cert-counter-now {
+  color: var(--text-primary);
+  font-weight: 700;
 }
 
-@keyframes cert-pulse-y {
-  0%   { top: 0; opacity: 0; }
-  15%  { opacity: 1; }
-  85%  { opacity: 1; }
-  100% { top: calc(100% - 8px); opacity: 0; }
+.cert-dots {
+  display: flex;
+  gap: 4px;
+}
+
+/* Zone tactile 44 px, pastille dessinée au centre */
+.cert-dot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cert-dot::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--text-secondary);
+  translate: -50% -50%;
+  transition: width 0.4s var(--ease-out), background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.cert-dot[aria-current='true']::after {
+  width: 28px;
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.cert-dot:hover::after {
+  border-color: var(--text-primary);
+}
+
+.cert-dot:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -4px;
+  border-radius: 12px;
 }
 
 /* ============================================================
-   CARTE FREECODECAMP — un défi freeCodeCamp
-   À gauche, l'éditeur : le certificat écrit comme un objet
-   JavaScript. À droite, le panneau de tests.
-   .is-run : le code se tape ligne après ligne, puis chaque test
-   passe au vert, puis la barre de statut s'allume (même tempo
-   que la carte n8n : 3 × --beat).
-   Avant .is-run tout reste lisible, seulement atténué.
+   PETITS ÉCRANS
    ============================================================ */
-.fcc-ide {
-  --type: 0.32s;           /* durée de frappe d'une ligne */
-  --line-gap: 0.075s;      /* décalage entre deux lignes */
-  --tests-start: 0.95s;    /* les tests démarrent quand le code est écrit */
-  --test-gap: 0.42s;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-}
-
-/* ── Éditeur ── */
-.fcc-editor {
-  min-width: 0;
-  border-right: 1px solid var(--accent-border);
-  background: var(--bg-secondary);
-}
-
-.fcc-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--accent-border);
-}
-
-.fcc-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 20px;
-  border-right: 1px solid var(--accent-border);
-  border-bottom: 2px solid var(--text-primary);
-  margin-bottom: -1px;
-  background: var(--bg-card);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-primary);
-}
-
-.fcc-tab i {
-  color: #f7df1e;
-}
-
-.fcc-code {
-  margin: 0;
-  padding: 24px 0 28px;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.86rem;
-  line-height: 1.85;
-  scrollbar-width: thin;
-}
-
-.fcc-line {
-  display: flex;
-  min-height: 1.85em;
-  padding-right: 24px;
-}
-
-.fcc-ln {
-  flex: 0 0 52px;
-  padding-right: 18px;
-  text-align: right;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  user-select: none;
-}
-
-.fcc-src {
-  white-space: pre;
-  opacity: 0.45;
-  transition: opacity 0.3s ease;
-}
-
-.is-run .fcc-src {
-  opacity: 1;
-}
-
-/* Coloration : monochrome, les jetons se distinguent par graisse et intensité */
-.tk-kw   { color: var(--text-primary); font-weight: 700; }
-.tk-fn   { color: var(--text-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent-border); }
-.tk-prop { color: var(--text-secondary); }
-.tk-str  { color: var(--text-primary); }
-.tk-num  { color: var(--text-primary); font-weight: 700; }
-.tk-punc { color: var(--text-secondary); }
-.tk-txt  { color: var(--text-primary); }
-
-/* ── Panneau de tests ── */
-.fcc-tests {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background-image: radial-gradient(circle, rgba(var(--code-accent-rgb), 0.1) 1px, transparent 1.4px);
-  background-size: 22px 22px;
-}
-
-.fcc-tests-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--accent-border);
-  background: var(--bg-card);
-}
-
-.fcc-tests-title {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-primary);
-}
-
-.fcc-count {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-  opacity: 0.45;
-  transition: opacity 0.4s ease;
-  transition-delay: calc(3 * var(--beat));
-}
-
-.is-run .fcc-count {
-  opacity: 1;
-}
-
-.fcc-test-list {
-  list-style: none;
-  display: grid;
-  gap: 4px;
-  padding: 20px 16px 24px;
-}
-
-.fcc-test {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 14px;
-  padding: 14px 12px;
-  border-radius: 10px;
-  transition: background-color 0.5s var(--ease-out);
-  transition-delay: calc(var(--tests-start) + var(--step) * var(--test-gap));
-}
-
-.is-run .fcc-test {
-  background-color: var(--glass-bg);
-}
-
-/* Pastille : cercle en pointillés (en attente) → plein avec coche (réussi) */
-.fcc-test-icon {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px dashed var(--dim);
-  color: var(--bg-primary);
-  font-size: 0.72rem;
-  transition:
-    background-color 0.35s var(--ease-out),
-    border-color 0.35s var(--ease-out);
-  transition-delay: calc(var(--tests-start) + var(--step) * var(--test-gap));
-}
-
-.fcc-test-icon i {
-  scale: 0;
-  transition: scale 0.45s var(--ease-out);
-  transition-delay: calc(var(--tests-start) + var(--step) * var(--test-gap) + 0.08s);
-}
-
-.is-run .fcc-test-icon {
-  border-style: solid;
-  border-color: var(--text-primary);
-  background-color: var(--text-primary);
-}
-
-.is-run .fcc-test-icon i {
-  scale: 1;
-}
-
-.fcc-test-title {
-  font-size: 0.98rem;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--text-primary);
-}
-
-.fcc-test-detail {
-  margin-top: 3px;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-/* ── Animations (seulement si l'utilisateur les accepte) ── */
-@media (prefers-reduced-motion: no-preference) {
-  /* Frappe : chaque ligne se dévoile de gauche à droite, par à-coups */
-  .is-run .fcc-src {
-    animation: fcc-type var(--type) steps(18, end) both;
-    animation-delay: calc(var(--line) * var(--line-gap));
+@media (max-width: 480px) {
+  .cert-panel {
+    padding: 24px 20px;
+    border-radius: 16px;
   }
 
-  /* Pendant son exécution, le test pulse avant de passer au vert */
-  .is-run .fcc-test-icon::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 1.5px solid var(--text-primary);
-    opacity: 0;
-    animation: fcc-ping 0.6s var(--ease-out) both;
-    animation-delay: calc(var(--tests-start) + var(--step) * var(--test-gap));
-  }
-}
-
-@keyframes fcc-type {
-  from { clip-path: inset(0 100% 0 0); }
-  to   { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes fcc-ping {
-  0%   { opacity: 0.9; scale: 0.8; }
-  100% { opacity: 0;   scale: 1.6; }
-}
-
-/* ── Tablette / mobile : l'éditeur au-dessus des tests ── */
-@media (max-width: 860px) {
-  .fcc-ide {
+  .cert-meta {
     grid-template-columns: 1fr;
   }
-
-  .fcc-editor {
-    border-right: none;
-    border-bottom: 1px solid var(--accent-border);
-  }
-}
-
-@media (max-width: 720px) {
-  .fcc-code {
-    padding: 18px 0 20px;
-    font-size: 0.76rem;
-  }
-
-  .fcc-ln {
-    flex-basis: 40px;
-    padding-right: 14px;
-  }
-
-  .fcc-tests-head {
-    padding: 12px 16px;
-  }
-
-  .fcc-test-list {
-    padding: 12px 8px 16px;
-  }
-
-  .fcc-test {
-    gap: 12px;
-    padding: 12px 10px;
-  }
-}
-
-/* Le logo freeCodeCamp "(🔥)" est large et bas : il lui faut plus de place */
-.cert-name .si-freecodecamp {
-  width: 1.7em;
-  height: 1.2em;
-  font-size: 1.1rem;
-}
-
-/* La date passe sous le nom du certificat : un nom long ne laisse
-   plus de séparateur "·" orphelin en bout de ligne */
-.cert-sep {
-  display: none;
-}
-
-.cert-name time {
-  flex-basis: 100%;
 }

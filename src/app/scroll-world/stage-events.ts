@@ -11,7 +11,7 @@
 //    (en faisant défiler la page) appelle preventDefault().
 // ============================================================
 
-import { DestroyRef, Signal, inject, signal } from '@angular/core';
+import { DestroyRef, InjectionToken, Signal, inject, signal } from '@angular/core';
 
 export const PINNED_QUERY = '(min-width: 901px) and (prefers-reduced-motion: no-preference)';
 
@@ -35,3 +35,9 @@ export function mediaSignal(query: string, mql: MediaQueryList = window.matchMed
   inject(DestroyRef).onDestroy(() => mql.removeEventListener('change', onChange));
   return value.asReadonly();
 }
+
+/** Mode épinglé (true) ou liste (false). Remplaçable dans les tests. */
+export const STAGE_PINNED = new InjectionToken<Signal<boolean>>('STAGE_PINNED', {
+  providedIn: 'root',
+  factory: () => mediaSignal(PINNED_QUERY),
+});

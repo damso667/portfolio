@@ -240,26 +240,24 @@ const fr = {
     label: 'Certifications',
     title: 'Certifications',
     subtitle: "Les formations que j'ai validées. Chaque certificat se vérifie en un clic auprès de l'organisme qui l'a délivré.",
-    item: '1 élément',
-    status: 'Exécution réussie',
     holder: 'Titulaire',
     idLabel: 'ID du certificat',
     copy: "Copier l'ID du certificat",
     copied: 'ID copié',
     verify: 'Vérifier le certificat',
     newTab: 'nouvel onglet',
-    // Carte freeCodeCamp : panneau de tests façon défi freeCodeCamp
-    tests: 'Tests',
-    testsPassed: 'tests réussis',
+    verified: 'Vérifié',
+    goTo: 'Afficher le certificat',
+    of: 'sur',
+    stepsLabel: 'Parcours',
     // Un certificat par bloc, dans le même ordre que `meta` dans
-    // certifications-section.ts. `status` : texte de la barre du bas.
-    // L'affichage est trié par date (le plus récent en premier).
+    // certifications-section.ts. L'affichage est trié par date
+    // (le plus récent en premier).
     items: [
       {
         name: 'n8n Quickstart',
         issuer: 'n8n',
         date: '20 novembre 2026',
-        status: 'Exécution réussie',
         steps: [
           { title: 'Formation', detail: 'Cours n8n Quickstart (QS101)' },
           { title: 'Évaluation', detail: 'Note de passage obtenue' },
@@ -270,7 +268,6 @@ const fr = {
         name: 'JavaScript Developer Certification',
         issuer: 'freeCodeCamp',
         date: '27 novembre 2026',
-        status: 'Tous les tests passent',
         steps: [
           { title: 'Environ 300 heures de formation', detail: 'Cursus JavaScript de freeCodeCamp' },
           { title: 'Examen réussi', detail: 'JavaScript Certification Exam' },
