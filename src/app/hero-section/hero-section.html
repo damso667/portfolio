@@ -80,7 +80,7 @@
       <div class="hero-right-content">
 
         <!-- Bloc À propos -->
-        <div class="hero-info-block">
+        <div class="hero-info-block glass">
           <h3 class="info-title">{{ i18n.t().hero.aboutTitle }}</h3>
           <p class="info-text">{{ i18n.t().hero.aboutText }}</p>
           <a class="info-link" href="#apropos" (click)="$event.preventDefault(); scrollToAbout()">
@@ -89,7 +89,7 @@
         </div>
 
         <!-- Bloc Mon travail -->
-        <div class="hero-info-block">
+        <div class="hero-info-block glass">
           <h3 class="info-title">{{ i18n.t().hero.workTitle }}</h3>
           <p class="info-text">{{ i18n.t().hero.workText }}</p>
           <a class="info-link" href="#projets" (click)="$event.preventDefault(); scrollToProjects()">
@@ -98,7 +98,7 @@
         </div>
 
         <!-- Bloc Suivez-moi -->
-        <div class="hero-follow-block">
+        <div class="hero-follow-block glass">
           <h3 class="info-title">{{ i18n.t().hero.followTitle }}</h3>
           <div class="hero-socials">
             <a *ngFor="let social of socialLinks" [href]="social.url" target="_blank" rel="noopener noreferrer"

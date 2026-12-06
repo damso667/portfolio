@@ -58,6 +58,9 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  /* Verre : classe .glass (styles.css) */
+  border-radius: 20px;
+  padding: 40px;
 }
 
 .contact-info-title {
@@ -165,8 +168,7 @@
    COLONNE DROITE — Formulaire
    ============================================================ */
 .contact-form-wrapper {
-  background: var(--bg-card);
-  border: 1px solid var(--glass-border);
+  /* Verre : classe .glass (styles.css) */
   border-radius: 20px;
   padding: 40px;
 }
@@ -312,6 +314,10 @@
     gap: 40px;
   }
 
+  .contact-info {
+    padding: 32px 24px;
+  }
+
   .contact-form-wrapper {
     padding: 32px 24px;
     order: -1;
@@ -323,6 +329,7 @@
    RESPONSIVE — MOBILE
    ============================================================ */
 @media (max-width: 480px) {
+  .contact-info,
   .contact-form-wrapper {
     padding: 24px 18px;
     border-radius: 16px;
