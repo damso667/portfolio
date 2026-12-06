@@ -74,6 +74,17 @@ describe('Messervices', () => {
     expect(c.active()).toBe(4);
   });
 
+  it('ArrowRight intercepté par la chorégraphie → le focus passe quand même à la carte suivante', () => {
+    const f = setup(true);
+    document.body.appendChild(f.nativeElement);
+    const stop = (e: Event) => e.preventDefault();
+    section(f).addEventListener(STAGE_GOTO_EVENT, stop);
+    f.componentInstance.onKey(key('ArrowRight'));
+    const focused = document.activeElement?.closest('.svc-card') as HTMLElement | null;
+    expect(focused?.dataset['index']).toBe('1');
+    f.nativeElement.remove();
+  });
+
   it('plus de bouton pause ni de barre de progression', () => {
     const f = setup(true);
     expect(f.nativeElement.querySelector('[aria-pressed]')).toBeNull();

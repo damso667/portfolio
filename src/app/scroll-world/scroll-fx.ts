@@ -22,6 +22,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import { contenuPour, Lang, LANG_CHANGE_EVENT } from '../i18n/i18n.service';
 import { initCertFx } from './cert-fx';
+import { initServicesFx } from './services-fx';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -58,7 +59,10 @@ export function initScrollFx(): () => void {
       // Animations réduites : seules les sections mises en scène
       // gardent leur logique (en liste, sans mouvement)
       if (reduce) {
-        const offReduce = [initCertFx({ pinned: false, reduce: true })];
+        const offReduce = [
+          initCertFx({ pinned: false, reduce: true }),
+          initServicesFx({ pinned: false, reduce: true }),
+        ];
         return () => offReduce.forEach((fn) => fn());
       }
 
@@ -219,6 +223,7 @@ export function initScrollFx(): () => void {
 
       // ── 3 bis. Sections mises en scène (épinglées sur grand écran) ──
       cleanups.push(initCertFx({ pinned: desktop, reduce: false }));
+      cleanups.push(initServicesFx({ pinned: desktop, reduce: false }));
 
       // ── 4. Le reste du contenu arrive depuis la droite ──
       reveals

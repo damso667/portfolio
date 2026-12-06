@@ -74,32 +74,39 @@ export class Messervices implements AfterViewInit, OnDestroy {
     this.offScene?.();
   }
 
-  /** Aller à un service : la chorégraphie fait défiler la page si elle est active */
-  goTo(index: number): void {
+  /**
+   * Aller à un service. Si la chorégraphie est active, elle fait
+   * défiler la page et annonce le service une fois arrivée
+   * (STAGE_ACTIVE_EVENT) : active() ne change qu'à ce moment-là.
+   * Renvoie le service visé.
+   */
+  goTo(index: number): number {
     const n = this.meta.length;
     const target = (index + n) % n;
     const section = this.section();
-    if (!section || !dispatchStage(section, STAGE_GOTO_EVENT, target)) return;
+    if (!section || !dispatchStage(section, STAGE_GOTO_EVENT, target)) return target;
     this.active.set(target);
     // Liste : on amène la carte au centre du carrousel
     if (!this.pinned()) this.card(target)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    return target;
   }
 
-  next(): void {
-    this.goTo(this.active() + 1);
+  next(): number {
+    return this.goTo(this.active() + 1);
   }
 
-  prev(): void {
-    this.goTo(this.active() - 1);
+  prev(): number {
+    return this.goTo(this.active() - 1);
   }
 
   onKey(event: KeyboardEvent): void {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') this.next();
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') this.prev();
+    let target: number;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = this.next();
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') target = this.prev();
     else return;
     event.preventDefault();
-    // Garde le focus sur la carte qui vient de passer de face
-    this.card(this.active())?.querySelector<HTMLButtonElement>('.svc-card-hit')?.focus({ preventScroll: true });
+    // Le focus suit la carte visée (pas active(), en retard pendant le défilement)
+    this.card(target)?.querySelector<HTMLButtonElement>('.svc-card-hit')?.focus({ preventScroll: true });
   }
 
   /** Le focus clavier sur une carte de l'anneau l'amène de face */

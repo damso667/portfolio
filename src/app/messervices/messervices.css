@@ -301,6 +301,16 @@
   display: none;
 }
 
+/* Cartes du fond (.is-far, posée par services-fx.ts) : l'icône suffit */
+.is-pinned .svc-card-title {
+  transition: opacity 0.3s ease;
+}
+
+.is-pinned .svc-card.is-far .svc-card-title,
+.is-pinned .svc-card.is-far .svc-card-num {
+  opacity: 0;
+}
+
 .is-pinned .svc-card.is-front {
   border-color: color-mix(in srgb, var(--text-primary) 30%, var(--glass-border));
 }
