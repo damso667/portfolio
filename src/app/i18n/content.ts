@@ -86,6 +86,8 @@ const fr = {
     socialGithub: 'Voir mon profil GitHub',
     socialLinkedin: 'Voir mon profil LinkedIn',
     socialEmail: "M'envoyer un email",
+    socialTiktok: 'Voir mon compte TikTok',
+    socialFacebook: 'Voir ma page Facebook',
   },
 
   about: {

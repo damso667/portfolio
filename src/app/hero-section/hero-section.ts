@@ -50,6 +50,8 @@ export class HeroSectionComponent implements OnInit, AfterViewInit, OnDestroy {
   socialLinks = [
     { key: 'socialGithub',   icon: 'fa-brands fa-github',      url: 'https://github.com/damso667' },
     { key: 'socialLinkedin', icon: 'fa-brands fa-linkedin-in', url: 'https://linkedin.com/in/adrien-njassine-0b75a839a' },
+    { key: 'socialTiktok',   icon: 'fa-brands fa-tiktok',      url: 'https://www.tiktok.com/@qalfdev' },
+    { key: 'socialFacebook', icon: 'fa-brands fa-facebook-f',  url: 'https://www.facebook.com/profile.php?id=61594694219637' },
     { key: 'socialEmail',    icon: 'fa-solid fa-envelope',     url: 'mailto:njassineadrien@gmail.com' },
   ] as const;
 

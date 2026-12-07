@@ -46,3 +46,10 @@
     display: none;
   }
 }
+
+/* Écrans peu hauts : l'indicateur passerait sur le texte des sections */
+@media (max-height: 760px) {
+  .world-chapter {
+    display: none;
+  }
+}

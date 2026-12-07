@@ -20,6 +20,13 @@
 
       <!-- Compteur et flèches (restent visibles pendant l'épinglage) -->
       <div class="svc-controls">
+        <!-- Mobile : progression en segments (un par service) -->
+        <span class="svc-dots" aria-hidden="true">
+          @for (service of services(); track $index; let i = $index) {
+            <span class="svc-dot" [class.is-on]="i === active()" [class.is-past]="i < active()"></span>
+          }
+        </span>
+
         <span class="svc-counter" aria-hidden="true">
           <span class="svc-counter-now">{{ pad(active() + 1) }}</span>
           <span class="svc-counter-sep"></span>

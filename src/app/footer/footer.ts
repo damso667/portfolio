@@ -40,6 +40,8 @@ export class FooterComponent {
   socialLinks = [
     { icon: 'fa-brands fa-github',      url: 'https://github.com/damso667',                         ariaKey: 'socialGithub' },
     { icon: 'fa-brands fa-linkedin-in', url: 'https://linkedin.com/in/adrien-njassine-0b75a839a', ariaKey: 'socialLinkedin' },
+    { icon: 'fa-brands fa-tiktok',      url: 'https://www.tiktok.com/@qalfdev',                     ariaKey: 'socialTiktok' },
+    { icon: 'fa-brands fa-facebook-f',  url: 'https://www.facebook.com/profile.php?id=61594694219637', ariaKey: 'socialFacebook' },
     { icon: 'fa-solid fa-envelope',     url: 'mailto:njassineadrien@gmail.com',                     ariaKey: 'socialEmail' },
   ] as const;
 

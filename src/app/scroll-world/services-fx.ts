@@ -125,8 +125,76 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
     };
     section.addEventListener(STAGE_GOTO_EVENT, onGoto);
     cleanups.push(() => section.removeEventListener(STAGE_GOTO_EVENT, onGoto));
+  } else if (!mode.reduce && n > 1) {
+    // ── Mobile : la section s'épingle et le scroll fait défiler
+    //    les cartes, comme la piste des projets ──
+    stage.classList.add('is-scrub');
+    cleanups.push(() => {
+      stage.classList.remove('is-scrub');
+      gsap.set(ring, { clearProps: 'x' });
+    });
+
+    const slot = stage.querySelector<HTMLElement>('.svc-slot');
+    const follow = () => {
+      const scene = currentScene();
+      const rect = slot?.getBoundingClientRect();
+      if (scene && rect && rect.height > 0) {
+        scene.state.svcY = 1 - (2 * (rect.top + rect.height / 2)) / window.innerHeight;
+      }
+    };
+
+    // Décalage qui amène la carte i au centre de l'écran
+    const centerOf = (i: number) => {
+      const card = cards[i];
+      return card.offsetLeft + card.offsetWidth / 2 - ring.clientWidth / 2;
+    };
+
+    const steps = n - 1;
+    const proxy = { p: 0 };
+    const render = () => {
+      // Interpolation entre deux cartes voisines (les cartes ont la même largeur)
+      const i = Math.min(Math.floor(proxy.p), steps - 1);
+      const t = proxy.p - i;
+      gsap.set(ring, { x: -(centerOf(i) + (centerOf(i + 1) - centerOf(i)) * t) });
+      const scene = currentScene();
+      if (scene) scene.state.svcMorph = plateau(proxy.p, 0.25);
+      announce(Math.round(proxy.p));
+      follow();
+    };
+
+    const tween = gsap.to(proxy, {
+      p: steps,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: stage,
+        // Centré dans l'écran, sous le header et au-dessus du dock du bas
+        start: () => `top ${Math.max(64, (window.innerHeight - stage.offsetHeight - 24) / 2)}px`,
+        // Une carte par moitié de hauteur d'écran
+        end: () => `+=${window.innerHeight * 0.5 * steps}`,
+        pin: true,
+        scrub: 0.6,
+        snap: { snapTo: 1 / steps, duration: { min: 0.25, max: 0.5 }, ease: 'power1.inOut', inertia: false },
+        invalidateOnRefresh: true,
+        onRefresh: render,
+      },
+      onUpdate: render,
+    });
+    cleanups.push(() => tween.scrollTrigger?.kill());
+    cleanups.push(() => tween.kill());
+    render();
+
+    // Flèches, clic sur une carte : on fait défiler jusqu'à sa position
+    const onGoto = (event: Event) => {
+      const st = tween.scrollTrigger;
+      if (!st) return;
+      event.preventDefault();
+      const index = (event as CustomEvent<number>).detail;
+      window.scrollTo({ top: st.start + ((st.end - st.start) * index) / steps, behavior: 'smooth' });
+    };
+    section.addEventListener(STAGE_GOTO_EVENT, onGoto);
+    cleanups.push(() => section.removeEventListener(STAGE_GOTO_EVENT, onGoto));
   } else {
-    // Liste : l'objet suit la zone libre au-dessus du carrousel
+    // Liste (animations réduites) : l'objet suit la zone libre au-dessus du carrousel
     const slot = stage.querySelector<HTMLElement>('.svc-slot');
     const follow = () => {
       const scene = currentScene();

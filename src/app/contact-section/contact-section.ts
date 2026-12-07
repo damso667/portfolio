@@ -81,6 +81,8 @@ export class ContactSectionComponent {
   socialLinks = [
     { label: 'GitHub',   icon: 'fa-brands fa-github',      url: 'https://github.com/damso667',                         ariaKey: 'socialGithub' },
     { label: 'LinkedIn', icon: 'fa-brands fa-linkedin-in', url: 'https://linkedin.com/in/adrien-njassine-0b75a839a', ariaKey: 'socialLinkedin' },
+    { label: 'TikTok',   icon: 'fa-brands fa-tiktok',      url: 'https://www.tiktok.com/@qalfdev',                     ariaKey: 'socialTiktok' },
+    { label: 'Facebook', icon: 'fa-brands fa-facebook-f',  url: 'https://www.facebook.com/profile.php?id=61594694219637', ariaKey: 'socialFacebook' },
   ] as const;
 
   /**

@@ -147,11 +147,12 @@
   left: -80%;
   right: -80%;
   height: 35%;
+  /* Suit le thème (l'ancien noir fixe faisait une ombre noire en mode clair) */
   background: linear-gradient(
     to top,
     var(--bg-primary) 0%,
-    rgba(10, 10, 10, 0.8) 30%,
-    rgba(10, 10, 10, 0.4) 55%,
+    color-mix(in srgb, var(--bg-primary) 80%, transparent) 30%,
+    color-mix(in srgb, var(--bg-primary) 40%, transparent) 55%,
     transparent 100%
   );
   z-index: 1;
@@ -822,5 +823,155 @@
     hyphens: auto;
     -webkit-hyphens: auto;
     text-wrap: pretty;
+  }
+}
+
+/* ============================================================
+   ÉCRANS D'ORDINATEUR PEU HAUTS (portables 1366 × 768, barre
+   des tâches, navigateur non maximisé…)
+   Le hero est épinglé pendant le défilement : tout son contenu
+   doit tenir dans la hauteur de l'écran, sinon les boutons et
+   le bloc "Me suivre" restent hors de portée. On resserre les
+   espacements et on fait suivre les tailles à la hauteur (vh).
+   ============================================================ */
+@media (min-width: 901px) and (max-height: 820px) {
+  .hero-left {
+    padding: 24px 0 28px;
+  }
+
+  .hero-left-content {
+    gap: 12px;
+    margin-bottom: 0;
+  }
+
+  .hero-name {
+    font-size: clamp(2.4rem, 9.5vh, 4.8rem);
+    line-height: 1;
+  }
+
+  .hero-typewriter {
+    min-height: 1.4rem;
+  }
+
+  .hero-description {
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .hero-right {
+    padding: 24px 0;
+  }
+
+  .hero-right-content {
+    gap: 14px;
+  }
+
+  .hero-info-block.glass,
+  .hero-follow-block.glass {
+    padding: 14px 18px;
+    gap: 6px;
+  }
+
+  .info-text {
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .hero-follow-block {
+    gap: 10px;
+  }
+
+  .social-link {
+    width: 38px;
+    height: 38px;
+    font-size: 0.92rem;
+  }
+}
+
+/* Très peu de hauteur : on garde l'essentiel à droite */
+@media (min-width: 901px) and (max-height: 640px) {
+  .hero-name {
+    font-size: clamp(2.2rem, 9vh, 3.6rem);
+  }
+
+  .hero-eyebrow {
+    display: none;
+  }
+
+  .hero-description {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  /* Les deux blocs de texte gardent leur titre et leur lien ;
+     leur paragraphe se limite à trois lignes */
+  .info-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* ============================================================
+   ORDINATEUR : la photo passe DERRIÈRE le texte
+   Avant, la photo et son fondu (plus large que la photo)
+   recouvraient la fin de la description et le bouton
+   "Voir les projets". Le conteneur laisse passer la souris
+   pour que la photo garde son effet au survol.
+   ============================================================ */
+@media (min-width: 901px) {
+  .hero-photo-wrapper {
+    z-index: 1;
+  }
+
+  .hero-container {
+    pointer-events: none;
+  }
+
+  .hero-left-content,
+  .hero-right-content {
+    pointer-events: auto;
+  }
+
+  /* Le fondu ne déborde plus que légèrement de la photo */
+  .hero-photo-fade {
+    left: -15%;
+    right: -15%;
+  }
+
+  /* Le nom reste sur deux lignes : sur une seule, il touche la photo */
+  .hero-name {
+    max-width: 4.4em;
+  }
+}
+
+/* Mobile : "Me suivre" prend la même largeur que les blocs au-dessus */
+@media (max-width: 900px) {
+  .hero-follow-block {
+    width: 100%;
+    align-self: stretch;
+  }
+}
+
+/* ============================================================
+   ORDINATEUR : texte de gauche au même niveau que les blocs de
+   droite. Avant, la colonne de gauche était poussée en bas
+   (margin-top: auto) pendant que celle de droite était centrée.
+   Les deux colonnes sont maintenant centrées sur la même ligne.
+   ============================================================ */
+@media (min-width: 901px) {
+  .hero-container {
+    align-items: center;
+  }
+
+  .hero-left,
+  .hero-right {
+    justify-content: center;
+    padding-block: 32px;
+  }
+
+  .hero-left-content {
+    margin-block: 0;
   }
 }

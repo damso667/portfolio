@@ -338,3 +338,154 @@
     font-size: 1.15rem;
   }
 }
+
+/* ============================================================
+   MOBILE / TABLETTE (mode liste) — refonte
+   Ordre : titre → objet 3D (compact) → carte, qui chevauche le
+   bas de l'objet → commandes sous la carte (segments de
+   progression, compteur, flèches). Une carte et ses commandes
+   tiennent ensemble à l'écran ; la carte suivante dépasse à
+   droite pour inviter à glisser.
+   ============================================================ */
+.svc-dots {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .svc-top {
+    margin-bottom: 8px;
+  }
+
+  .services-title {
+    font-size: clamp(2.2rem, 11vw, 3.2rem);
+    margin-bottom: 12px;
+  }
+
+  .services-subtitle {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .svc-stage:not(.is-pinned) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-slot {
+    order: 1;
+  }
+
+  :host-context(.webgl-on) .svc-stage:not(.is-pinned) .svc-slot {
+    height: 26vh;
+    min-height: 170px;
+    max-height: 240px;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-ring {
+    order: 2;
+    gap: 12px;
+    /* Le carrousel déborde du conteneur jusqu'aux bords de l'écran */
+    margin-inline: -24px;
+    padding: 4px 24px 8px;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-ring::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* La carte vient chevaucher le bas de l'objet 3D */
+  :host-context(.webgl-on) .svc-stage:not(.is-pinned) .svc-ring {
+    margin-top: -36px;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-card {
+    flex: 0 0 82%;
+    scroll-snap-align: center;
+    gap: 12px;
+    padding: 20px;
+    transition: border-color 0.3s ease, opacity 0.35s ease;
+  }
+
+  /* Les cartes de côté s'effacent un peu : la carte lue ressort */
+  .svc-stage:not(.is-pinned) .svc-card:not(.is-front) {
+    opacity: 0.55;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-card-desc {
+    font-size: 0.92rem;
+  }
+
+  /* Commandes sous la carte */
+  .svc-stage:not(.is-pinned) .svc-controls {
+    order: 3;
+    margin: 14px 0 0;
+    gap: 6px;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-dots {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    margin-right: 12px;
+  }
+
+  .svc-dot {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--accent-border);
+    transition: background-color 0.35s ease, flex-grow 0.45s var(--svc-ease);
+  }
+
+  .svc-dot.is-past {
+    background: color-mix(in srgb, var(--text-primary) 40%, transparent);
+  }
+
+  /* Le segment du service affiché s'allonge */
+  .svc-dot.is-on {
+    flex-grow: 3;
+    background: var(--text-primary);
+  }
+
+  .svc-stage:not(.is-pinned) .svc-counter {
+    margin-right: 6px;
+    gap: 6px;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-counter-now {
+    font-size: 1.1rem;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-counter-sep {
+    width: 10px;
+  }
+}
+
+/* Les marges du site passent à 16px sous 768px (styles.css) */
+@media (max-width: 768px) {
+  .svc-stage:not(.is-pinned) .svc-ring {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+}
+
+/* ============================================================
+   MOBILE, DÉFILEMENT PILOTÉ PAR LE SCROLL (.is-scrub, posé par
+   services-fx.ts) : la piste ne défile plus au doigt, c'est le
+   scroll de la page qui la fait glisser (transform).
+   ============================================================ */
+.svc-stage.is-scrub .svc-ring {
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
+}
