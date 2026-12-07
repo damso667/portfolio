@@ -48,10 +48,12 @@
   flex-direction: column;
   width: min(1120px, 100%);
   max-height: min(860px, 100%);
-  background: var(--bg-card);
-  border: 1px solid var(--glass-border);
+  /* Verre (classe .glass), plus opaque : beaucoup de texte à lire */
+  background:
+    linear-gradient(180deg, var(--glass-sheen), transparent 30%),
+    color-mix(in srgb, var(--bg-card) 78%, transparent);
   border-radius: 12px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 24px 80px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   overflow: hidden;
   animation: pm-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

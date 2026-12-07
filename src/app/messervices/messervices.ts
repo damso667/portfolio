@@ -1,22 +1,31 @@
 // ============================================================
 // messervices.ts — Section "Mes services"
 //
-// Panneaux en accordéon : un service est ouvert en grand (image,
-// texte, technologies), les autres restent en bandes étroites.
-//  - Avance tout seul toutes les 6 s (barre de progression CSS)
-//  - Pause au survol, au focus, hors écran, ou via le bouton pause
-//  - Clic / tap sur une bande, flèches ← → du clavier, boutons
-//  - Pas d'avance automatique si l'utilisateur réduit les animations
-// Sur mobile les panneaux s'empilent verticalement.
+// Anneau de cartes de verre autour d'un objet 3D en particules
+// (scène Three.js partagée) qui prend la forme du service de face :
+// écran, téléphone, boucle CI/CD, serveurs, base de données…
+//
+// Deux modes (STAGE_PINNED) :
+//  - épinglé (écran large) : la section reste à l'écran, le scroll
+//    fait tourner l'anneau (scroll-world/services-fx.ts calcule la
+//    place de chaque carte) ; la carte de face montre le détail
+//  - liste (mobile, animations réduites) : l'objet 3D au-dessus
+//    d'un carrousel horizontal de cartes complètes
+// Navigation : flèches ← → (boutons et clavier), clic sur une carte.
 // ============================================================
 
 import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, signal } from '@angular/core';
+
 import { I18nService } from '../i18n/i18n.service';
+import { whenScene } from '../scroll-world/scene-bridge';
+import type { ShapeSource } from '../scroll-world/shapes';
+import { STAGE_ACTIVE_EVENT, STAGE_GOTO_EVENT, STAGE_PINNED, dispatchStage } from '../scroll-world/stage-events';
 
 /** Ce qui ne dépend pas de la langue (les textes sont dans content.ts) */
 interface ServiceMeta {
   icon: string;
-  image: string;
+  /** Forme de l'objet 3D quand ce service est de face */
+  shape: ShapeSource;
   tags: string[];
 }
 
@@ -31,96 +40,93 @@ export class Messervices implements AfterViewInit, OnDestroy {
   readonly i18n = inject(I18nService);
   private host: ElementRef<HTMLElement> = inject(ElementRef);
 
+  /** Mode épinglé (écran large, animations autorisées) ou liste */
+  readonly pinned = inject(STAGE_PINNED);
+
   /** Même ordre que services.items dans content.ts */
   private readonly meta: ServiceMeta[] = [
-    { icon: 'fa-solid fa-code',                image: '/service-web1.jpg',      tags: ['Angular', 'React', 'TypeScript'] },
-    { icon: 'fa-solid fa-mobile-screen-button', image: '/service-mobile1.jpg',   tags: ['Ionic', 'Flutter', 'Capacitor'] },
-    { icon: 'fa-solid fa-arrows-spin',         image: '/service-cicd1.jpg',     tags: ['GitHub Actions', 'Docker'] },
-    { icon: 'fa-solid fa-server',              image: '/service-api1.jpg',      tags: ['Spring Boot', 'Node.js', 'JWT'] },
-    { icon: 'fa-solid fa-database',            image: '/service-database1.jpg', tags: ['PostgreSQL', 'MySQL', 'MongoDB'] },
-    { icon: 'fa-solid fa-palette',             image: '/service-uiux1.jpg',     tags: ['Wireframes', 'Prototypes', 'Design system'] },
-    { icon: 'fa-solid fa-cloud-arrow-up',      image: '/service-cloud1.jpg',    tags: ['Vercel', 'Render', 'Supabase'] },
-    { icon: 'si si-n8n',                       image: '/service-n8n.svg',       tags: ['n8n', 'Webhooks', 'API'] },
+    { icon: 'fa-solid fa-code', shape: 'monitor', tags: ['Angular', 'React', 'TypeScript'] },
+    { icon: 'fa-solid fa-mobile-screen-button', shape: 'phone', tags: ['Ionic', 'Flutter', 'Capacitor'] },
+    { icon: 'fa-solid fa-arrows-spin', shape: 'loop', tags: ['GitHub Actions', 'Docker'] },
+    { icon: 'fa-solid fa-server', shape: 'servers', tags: ['Spring Boot', 'Node.js', 'JWT'] },
+    { icon: 'fa-solid fa-database', shape: 'database', tags: ['PostgreSQL', 'MySQL', 'MongoDB'] },
+    { icon: 'fa-solid fa-palette', shape: 'mockup', tags: ['Wireframes', 'Prototypes', 'Design system'] },
+    { icon: 'fa-solid fa-cloud-arrow-up', shape: 'cloud', tags: ['Vercel', 'Render', 'Supabase'] },
+    { icon: 'si si-n8n', shape: { svg: '/icons/n8n.svg' }, tags: ['n8n', 'Webhooks', 'API'] },
   ];
 
   readonly services = computed(() =>
     this.i18n.t().services.items.map((text, i) => ({ ...text, ...this.meta[i] })),
   );
 
+  /** Service de face */
   readonly active = signal(0);
 
-  /** Pause demandée par le bouton */
-  readonly userPaused = signal(false);
-  /** Pause temporaire : survol, focus clavier, section hors écran */
-  readonly hovered = signal(false);
-  readonly focused = signal(false);
-  readonly offscreen = signal(true);
-
-  readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  readonly running = computed(
-    () => !this.reducedMotion && !this.userPaused() && !this.hovered() && !this.focused() && !this.offscreen(),
-  );
-
-  private observer?: IntersectionObserver;
+  private offScene?: () => void;
 
   ngAfterViewInit(): void {
-    this.observer = new IntersectionObserver(
-      ([entry]) => this.offscreen.set(!entry.isIntersecting),
-      { threshold: 0.35 },
-    );
-    this.observer.observe(this.host.nativeElement);
+    this.section()?.addEventListener(STAGE_ACTIVE_EVENT, this.onActive);
+    this.offScene = whenScene((scene) => scene.setMorphShapes('svc', this.meta.map((m) => m.shape)));
   }
 
   ngOnDestroy(): void {
-    this.observer?.disconnect();
+    this.section()?.removeEventListener(STAGE_ACTIVE_EVENT, this.onActive);
+    this.offScene?.();
   }
 
-  select(index: number): void {
+  /**
+   * Aller à un service. Si la chorégraphie est active, elle fait
+   * défiler la page et annonce le service une fois arrivée
+   * (STAGE_ACTIVE_EVENT) : active() ne change qu'à ce moment-là.
+   * Renvoie le service visé.
+   */
+  goTo(index: number): number {
     const n = this.meta.length;
-    this.active.set((index + n) % n);
+    const target = (index + n) % n;
+    const section = this.section();
+    if (!section || !dispatchStage(section, STAGE_GOTO_EVENT, target)) return target;
+    this.active.set(target);
+    // Liste : on amène la carte au centre du carrousel
+    if (!this.pinned()) this.card(target)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    return target;
   }
 
-  next(): void {
-    this.select(this.active() + 1);
+  next(): number {
+    return this.goTo(this.active() + 1);
   }
 
-  prev(): void {
-    this.select(this.active() - 1);
-  }
-
-  togglePause(): void {
-    this.userPaused.update((v) => !v);
-  }
-
-  /** Fin de la barre de progression du panneau ouvert → panneau suivant */
-  onProgressEnd(index: number): void {
-    if (index === this.active()) this.next();
+  prev(): number {
+    return this.goTo(this.active() - 1);
   }
 
   onKey(event: KeyboardEvent): void {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') this.next();
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') this.prev();
+    let target: number;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = this.next();
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') target = this.prev();
     else return;
     event.preventDefault();
-    // Garde le focus sur le panneau qui vient de s'ouvrir
-    const buttons = this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.svc-trigger');
-    buttons[this.active()]?.focus();
+    // Le focus suit la carte visée (pas active(), en retard pendant le défilement)
+    this.card(target)?.querySelector<HTMLButtonElement>('.svc-card-hit')?.focus({ preventScroll: true });
   }
 
-  /** Seul le focus clavier met en pause (un clic souris ne doit pas figer l'avance) */
-  onFocusIn(event: FocusEvent): void {
-    const target = event.target as HTMLElement;
-    if (target.matches(':focus-visible')) this.focused.set(true);
-  }
-
-  /** Le focus qui quitte la liste (et pas seulement un bouton) relance l'avance */
-  onFocusOut(event: FocusEvent): void {
-    const list = event.currentTarget as HTMLElement;
-    if (!list.contains(event.relatedTarget as Node)) this.focused.set(false);
+  /** Le focus clavier sur une carte de l'anneau l'amène de face */
+  onFocus(index: number, event: FocusEvent): void {
+    if ((event.target as HTMLElement).matches(':focus-visible') && index !== this.active()) this.goTo(index);
   }
 
   pad(n: number): string {
     return String(n).padStart(2, '0');
+  }
+
+  private onActive = (event: Event): void => {
+    this.active.set((event as CustomEvent<number>).detail);
+  };
+
+  private section(): HTMLElement | null {
+    return this.host.nativeElement.querySelector('section');
+  }
+
+  private card(index: number): HTMLElement | null {
+    return this.host.nativeElement.querySelector(`.svc-card[data-index="${index}"]`);
   }
 }

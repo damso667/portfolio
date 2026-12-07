@@ -1,45 +1,51 @@
 // ============================================================
 // certifications-section.ts — Section "Certifications"
 //
-// Chaque certificat est présenté comme l'exécution d'un workflow
-// n8n : trois nœuds (formation → évaluation → certificat) reliés
-// par des connexions. Quand la carte entre dans l'écran, les nœuds
-// "s'exécutent" l'un après l'autre, puis la barre de statut
-// affiche l'exécution réussie, l'ID et le lien de vérification.
+// Vitrine : à gauche, le logo de l'organisme dessiné en
+// particules 3D (scène Three.js partagée) ; à droite, un panneau
+// de verre avec le certificat. Au scroll (section épinglée, voir
+// scroll-world/cert-fx.ts), le logo éclate et se reforme en le
+// certificat suivant, et le panneau change ligne par ligne.
 //
-// Deux mises en scène, selon `kind` :
-//  - 'n8n' : le workflow n8n décrit ci-dessus
-//  - 'fcc' : un défi freeCodeCamp. Un éditeur affiche le certificat
-//    sous forme d'objet JavaScript, ligne après ligne, puis le
-//    panneau de tests passe chaque test au vert.
+// Deux modes (STAGE_PINNED) :
+//  - épinglé : un seul panneau visible, pastilles pour naviguer
+//  - liste (mobile, animations réduites) : tous les panneaux
+//    empilés ; le logo 3D suit le panneau au centre de l'écran
 //
 // Textes : content.ts (certifications). Ajouter un certificat =
-// un bloc dans content.ts + une entrée dans `meta` ci-dessous.
+// un bloc dans content.ts + une entrée dans `meta` ci-dessous
+// (+ le logo SVG de l'organisme dans public/icons/).
 // ============================================================
 
-import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, signal } from '@angular/core';
-import { I18nService } from '../i18n/i18n.service';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { gsap } from 'gsap';
 
-/** Un morceau de code coloré : [type de jeton, texte] */
-type Token = [kind: 'kw' | 'fn' | 'prop' | 'str' | 'num' | 'punc' | 'com' | 'txt', text: string];
+import { I18nService } from '../i18n/i18n.service';
+import { whenScene } from '../scroll-world/scene-bridge';
+import type { ShapeSource } from '../scroll-world/shapes';
+import { STAGE_ACTIVE_EVENT, STAGE_GOTO_EVENT, STAGE_PINNED, dispatchStage } from '../scroll-world/stage-events';
 
 /** Ce qui ne dépend pas de la langue */
 interface CertMeta {
-  /** Mise en scène de la carte */
-  kind: 'n8n' | 'fcc';
-  /** Logo de l'organisme (classe .si) dans la barre de statut */
+  /** Logo de l'organisme (classe .si) affiché dans le panneau */
   logo: string;
-  /** Carte 'fcc' : lignes de code affichées dans l'éditeur */
-  code?: Token[][];
-  /** Carte 'fcc' : nom du fichier ouvert */
-  file?: string;
+  /** Forme des particules 3D (logo SVG de l'organisme) */
+  shape: ShapeSource;
   id: string;
   url: string;
   holder: string;
-  /** Date ISO pour <time datetime> */
+  /** Date ISO pour <time datetime> et le tri */
   isoDate: string;
-  /** Icône de chaque nœud, dans l'ordre des étapes */
-  icons: string[];
 }
 
 @Component({
@@ -53,43 +59,30 @@ export class CertificationsSection implements AfterViewInit, OnDestroy {
   readonly i18n = inject(I18nService);
   private host: ElementRef<HTMLElement> = inject(ElementRef);
 
+  /** Mode épinglé (écran large, animations autorisées) ou liste */
+  readonly pinned = inject(STAGE_PINNED);
+
   /** Même ordre que certifications.items dans content.ts */
   private readonly meta: CertMeta[] = [
     {
-      kind: 'n8n',
       logo: 'si si-n8n',
+      shape: { svg: '/icons/n8n.svg' },
       id: '32e05ffa63854a40b94f81589f2da64f',
       url: 'https://learn.n8n.io/certificates/32e05ffa63854a40b94f81589f2da64f',
       holder: 'NOUBAM Njassine Adrien',
       isoDate: '2026-11-20',
-      icons: ['si si-n8n', 'fa-solid fa-list-check', 'fa-solid fa-award'],
     },
     {
-      kind: 'fcc',
       logo: 'si si-freecodecamp',
-      file: 'certification.js',
+      shape: { svg: '/icons/freecodecamp.svg' },
       id: 'fcc-5cee84b0-02d0-4075-92b5-500fa8396308',
       url: 'https://www.freecodecamp.org/certification/fcc-5cee84b0-02d0-4075-92b5-500fa8396308/javascript-v9',
       holder: 'NOUBAM ADRIEN',
       isoDate: '2026-11-27',
-      icons: [],
-      code: [
-        [['kw', 'const'], ['txt', ' certification '], ['punc', '= {']],
-        [['prop', '  holder'], ['punc', ': '], ['str', '"NOUBAM ADRIEN"'], ['punc', ',']],
-        [['prop', '  track'], ['punc', ': '], ['str', '"JavaScript Developer"'], ['punc', ',']],
-        [['prop', '  issuer'], ['punc', ': '], ['str', '"freeCodeCamp"'], ['punc', ',']],
-        [['prop', '  hours'], ['punc', ': '], ['num', '300'], ['punc', ',']],
-        [['prop', '  exam'], ['punc', ': '], ['str', '"passed"'], ['punc', ',']],
-        [['prop', '  date'], ['punc', ': '], ['str', '"2026-11-27"'], ['punc', ',']],
-        [['punc', '};']],
-        [],
-        [['fn', 'submit'], ['punc', '('], ['txt', 'certification'], ['punc', ');']],
-      ],
     },
   ];
 
-  /** Certificats triés par date d'obtention, le plus récent en premier
-   *  (même sens que le parcours). L'ordre dans content.ts n'a pas d'effet. */
+  /** Certificats triés par date d'obtention, le plus récent en premier */
   readonly certs = computed(() =>
     this.i18n
       .t()
@@ -97,40 +90,42 @@ export class CertificationsSection implements AfterViewInit, OnDestroy {
       .sort((a, b) => b.isoDate.localeCompare(a.isoDate)),
   );
 
-  /** Index des cartes déjà "exécutées" (l'animation ne se rejoue pas) */
-  readonly ran = signal<ReadonlySet<number>>(new Set());
+  /** Certificat demandé (scroll, pastilles) */
+  readonly active = signal(0);
+  /** Certificat affiché dans le panneau (suit `active` après la transition) */
+  readonly shown = signal(0);
   /** ID copié récemment (retour visuel sur le bouton) */
   readonly copiedId = signal<string | null>(null);
 
-  private observer?: IntersectionObserver;
   private copyTimer?: ReturnType<typeof setTimeout>;
+  private swap?: gsap.core.Timeline;
+  private offScene?: () => void;
+
+  constructor() {
+    effect(() => {
+      const target = this.active();
+      untracked(() => this.transitionTo(target));
+    });
+  }
 
   ngAfterViewInit(): void {
-    const cards = this.host.nativeElement.querySelectorAll<HTMLElement>('.cert-run');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduced || !('IntersectionObserver' in window)) {
-      this.ran.set(new Set(Array.from(cards, (_, i) => i)));
-      return;
-    }
-
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const index = Number((entry.target as HTMLElement).dataset['index']);
-          this.ran.update((set) => new Set(set).add(index));
-          this.observer?.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.45 },
-    );
-    cards.forEach((card) => this.observer!.observe(card));
+    this.section()?.addEventListener(STAGE_ACTIVE_EVENT, this.onActive);
+    this.offScene = whenScene((scene) => scene.setMorphShapes('cert', this.certs().map((c) => c.shape)));
   }
 
   ngOnDestroy(): void {
-    this.observer?.disconnect();
+    this.section()?.removeEventListener(STAGE_ACTIVE_EVENT, this.onActive);
+    this.offScene?.();
+    this.swap?.kill();
     clearTimeout(this.copyTimer);
+  }
+
+  /** Aller à un certificat : la chorégraphie fait défiler la page si elle est active */
+  goTo(index: number): void {
+    const section = this.section();
+    if (!section || !dispatchStage(section, STAGE_GOTO_EVENT, index)) return;
+    this.active.set(index);
+    if (!this.pinned()) this.panel(index)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   async copy(id: string): Promise<void> {
@@ -147,5 +142,58 @@ export class CertificationsSection implements AfterViewInit, OnDestroy {
   /** "32e05ffa…2da64f" : l'ID complet reste dans le title et le presse-papiers */
   shortId(id: string): string {
     return `${id.slice(0, 8)}…${id.slice(-6)}`;
+  }
+
+  pad(n: number): string {
+    return String(n).padStart(2, '0');
+  }
+
+  private onActive = (event: Event): void => {
+    this.active.set((event as CustomEvent<number>).detail);
+  };
+
+  /**
+   * Change le panneau affiché. En mode épinglé : les lignes du
+   * panneau courant sortent (flou + montée), puis celles du suivant
+   * entrent une à une. Une nouvelle demande interrompt la précédente.
+   */
+  private transitionTo(target: number): void {
+    this.swap?.kill();
+    this.swap = undefined;
+    const from = this.shown();
+    if (target === from) {
+      // Transition interrompue sur place : on rend au panneau son état normal
+      const lines = this.lines(from);
+      if (lines.length) gsap.set(lines, { clearProps: 'all' });
+      return;
+    }
+    if (!this.pinned()) {
+      this.shown.set(target);
+      return;
+    }
+
+    const outgoing = this.lines(from);
+    const incoming = this.lines(target);
+    this.swap = gsap
+      .timeline({ onComplete: () => (this.swap = undefined) })
+      .to(outgoing, { autoAlpha: 0, y: -16, filter: 'blur(6px)', duration: 0.35, stagger: 0.03, ease: 'power2.in' })
+      .add(() => {
+        gsap.set(outgoing, { clearProps: 'all' });
+        gsap.set(incoming, { autoAlpha: 0, y: 20, filter: 'blur(6px)' });
+        this.shown.set(target);
+      })
+      .to(incoming, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.6, stagger: 0.05, ease: 'expo.out', clearProps: 'all' });
+  }
+
+  private section(): HTMLElement | null {
+    return this.host.nativeElement.querySelector('section');
+  }
+
+  private panel(index: number): HTMLElement | null {
+    return this.host.nativeElement.querySelector(`.cert-panel[data-index="${index}"]`);
+  }
+
+  private lines(index: number): HTMLElement[] {
+    return Array.from(this.panel(index)?.querySelectorAll<HTMLElement>('[data-line]') ?? []);
   }
 }

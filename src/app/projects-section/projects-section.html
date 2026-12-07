@@ -18,7 +18,7 @@
     <div class="projects-grid">
 
       @for (project of projets(); track project.id) {
-        <article appTilt class="project-card animate-on-scroll anim-scale"
+        <article appTilt class="project-card glass animate-on-scroll anim-scale"
           [class.project-featured]="project.enAvant"
           (click)="open(project)">
 

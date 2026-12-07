@@ -421,6 +421,18 @@
   padding-left: 16px;
 }
 
+/* Blocs en verre dépoli : marge intérieure et coins arrondis */
+.hero-info-block.glass,
+.hero-follow-block.glass {
+  padding: 18px 22px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.hero-info-block.glass:hover {
+  padding-left: 30px;
+}
+
 /* Titre de bloc (uppercase éditorial) */
 .info-title {
   font-size: 0.78rem;

@@ -29,8 +29,12 @@ import {
   Scene,
   Shape,
   TorusGeometry,
+  Vector3,
   WebGLRenderer,
 } from 'three';
+
+import { ParticleMorph } from './particle-morph';
+import { loadShape, SHAPE_HEIGHT, ShapeSource } from './shapes';
 
 // ── Logos en volume (contours extrudés, rendus en fil de fer) ──
 
@@ -127,7 +131,16 @@ const PATH_END = -150;
 export class ScrollScene {
   // Valeurs pilotées de l'extérieur par GSAP
   // logo : 0 = Angular, 1 = Java (fondu par l'échelle entre les deux)
-  readonly state = { progress: 0, coreX: 2.8, coreY: 0.2, coreScale: 1, logo: 0 };
+  // cert* / svc* : objets de morphing des sections Certifications et Services
+  //   *Morph   : forme visée (0 = première…)
+  //   *Visible : 0 → 1 (apparition par l'échelle)
+  //   *X, *Y   : position à l'écran, coordonnées normalisées (−1…1, Y vers le haut)
+  //   *Size    : hauteur de la forme en fraction de la hauteur d'écran
+  readonly state = {
+    progress: 0, coreX: 2.8, coreY: 0.2, coreScale: 1, logo: 0,
+    certMorph: 0, certVisible: 0, certX: -0.5, certY: 0, certSize: 0.45,
+    svcMorph: 0, svcVisible: 0, svcX: 0, svcY: 0, svcSize: 0.38,
+  };
 
   private renderer: WebGLRenderer;
   private scene = new Scene();
@@ -145,6 +158,8 @@ export class ScrollScene {
   private lineMaterial = new LineBasicMaterial({ transparent: true, opacity: 0.32 });
   private lineMaterialFaint = new LineBasicMaterial({ transparent: true, opacity: 0.16 });
   private pointMaterial: PointsMaterial;
+  private morphMaterial: PointsMaterial;
+  private stages: Record<'cert' | 'svc', { morph: ParticleMorph; group: Group }>;
   private disposables: { dispose(): void }[] = [];
 
   private pointer = { x: 0, y: 0 };
@@ -174,10 +189,31 @@ export class ScrollScene {
       depthWrite: false,
     });
 
+    this.morphMaterial = new PointsMaterial({
+      size: opts.mobile ? 0.07 : 0.05,
+      transparent: true,
+      opacity: 0.9,
+      sizeAttenuation: true,
+      depthWrite: false,
+    });
+
+    const count = opts.mobile ? 1200 : 2400;
+    const stage = () => {
+      const morph = new ParticleMorph(count, this.morphMaterial);
+      const group = new Group();
+      group.add(morph.object);
+      group.visible = false;
+      this.scene.add(group);
+      this.disposables.push(morph);
+      return { morph, group };
+    };
+    this.stages = { cert: stage(), svc: stage() };
+
     this.disposables.push(
       this.lineMaterial,
       this.lineMaterialFaint,
       this.pointMaterial,
+      this.morphMaterial,
       this.angularGeometry,
       this.javaGeometry,
     );
@@ -265,9 +301,22 @@ export class ScrollScene {
     this.lineMaterial.color.copy(color);
     this.lineMaterialFaint.color.copy(color);
     this.pointMaterial.color.copy(color);
+    this.morphMaterial.color.copy(color);
     (this.grid.material as LineBasicMaterial).color.copy(color);
     this.scene.fog = new Fog(new Color(theme.background.trim()), 10, 70);
     this.renderOnce();
+  }
+
+  /** Charge les formes d'un objet de morphing (erreurs journalisées : l'objet reste alors invisible) */
+  async setMorphShapes(target: 'cert' | 'svc', sources: ShapeSource[]): Promise<void> {
+    const count = this.opts.mobile ? 1200 : 2400;
+    try {
+      const shapes = await Promise.all(sources.map((source) => loadShape(source, count)));
+      this.stages[target].morph.setShapes(shapes);
+      this.renderOnce();
+    } catch (error) {
+      console.warn('Formes 3D non chargées :', error);
+    }
   }
 
   setPointer(x: number, y: number): void {
@@ -346,11 +395,47 @@ export class ScrollScene {
     const ring = this.core.getObjectByName('ring');
     if (ring) ring.rotation.z = time * 0.25 + p * 4;
 
+    this.updateStage('cert', time);
+    this.updateStage('svc', time);
+
     // Torsion du tunnel et rotation des logos du chemin
     this.stars.rotation.z = p * 1.6 + time * 0.01;
+    // Les logos du décor s'effacent pendant les sections mises en scène
+    const stageOn = Math.max(this.state.certVisible, this.state.svcVisible) > 0.5;
     this.waypoints.forEach((mesh, i) => {
+      mesh.visible = !stageOn;
       mesh.rotation.y += 0.004 * (i % 2 ? 1 : -1);
     });
+  }
+
+  // ── Objet de morphing placé à une position fixe de l'écran ──
+  private readonly stageDistance = 7;
+  private readonly stageAnchor = new Vector3();
+
+  private updateStage(target: 'cert' | 'svc', time: number): void {
+    const { morph, group } = this.stages[target];
+    const s = this.state;
+    const visible = target === 'cert' ? s.certVisible : s.svcVisible;
+    group.visible = visible > 0.001;
+    if (!group.visible) return;
+
+    const cam = this.camera;
+    cam.updateMatrixWorld();
+    const halfH = Math.tan((cam.fov * Math.PI) / 360) * this.stageDistance;
+    const halfW = halfH * cam.aspect;
+    const x = target === 'cert' ? s.certX : s.svcX;
+    const y = target === 'cert' ? s.certY : s.svcY;
+    const size = target === 'cert' ? s.certSize : s.svcSize;
+
+    // Position dans le repère de la caméra, puis dans le monde
+    cam.localToWorld(this.stageAnchor.set(x * halfW, y * halfH, -this.stageDistance));
+    group.position.copy(this.stageAnchor);
+    group.quaternion.copy(cam.quaternion);
+    const pulse = 1 + Math.sin(time * 1.4) * 0.02;
+    group.scale.setScalar(((size * 2 * halfH) / SHAPE_HEIGHT) * visible * pulse);
+
+    morph.morph = target === 'cert' ? s.certMorph : s.svcMorph;
+    morph.update(time);
   }
 
   dispose(): void {

@@ -55,8 +55,7 @@
 .project-card {
   display: flex;
   flex-direction: column;
-  background: var(--bg-card);
-  border: 1px solid var(--glass-border);
+  /* Fond, bordure et ombre : classe .glass (styles.css) */
   border-radius: 16px;
   overflow: hidden;
   /* Pour que l'image respecte le border-radius */
@@ -390,8 +389,6 @@
 .project-card {
   grid-column: span 6;
   border-radius: 8px;
-  background: var(--gradient-card);
-  box-shadow: var(--shadow-card);
   transform: translateZ(0);
 }
 

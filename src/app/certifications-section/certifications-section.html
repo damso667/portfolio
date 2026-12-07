@@ -1,6 +1,7 @@
 <!-- ============================================================
      certifications-section.html — Section "Certifications"
-     Chaque certificat = une exécution de workflow n8n.
+     Vitrine : logo 3D en particules à gauche (scène partagée),
+     panneau de verre à droite. Voir certifications-section.ts.
      ============================================================ -->
 
 <section id="certifications" class="certifications-section section">
@@ -12,83 +13,46 @@
       <p class="cert-subtitle">{{ i18n.t().certifications.subtitle }}</p>
     </div>
 
-    <ul class="cert-list">
-      @for (cert of certs(); track cert.id; let ci = $index) {
-        <li class="cert-run" [attr.data-index]="ci" [class.is-run]="ran().has(ci)">
+    <div class="cert-stage" [class.is-pinned]="pinned()">
 
-          @if (cert.kind === 'n8n') {
-          <!-- ── Canevas : les nœuds du workflow ── -->
-          <ol class="cert-canvas" [attr.aria-label]="cert.name">
-            @for (step of cert.steps; track $index; let si = $index; let last = $last) {
-              <li class="cert-step" [style.--step]="si">
-                <div class="cert-node" [class.is-trigger]="si === 0">
-                  <span class="cert-handle is-in" aria-hidden="true"></span>
-                  <span class="cert-node-icon" aria-hidden="true"><i [class]="cert.icons[si]"></i></span>
-                  <span class="cert-node-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
-                  <span class="cert-handle is-out" aria-hidden="true"></span>
-                </div>
-                <div class="cert-node-text">
-                  <h3 class="cert-node-title">{{ step.title }}</h3>
-                  <p class="cert-node-detail">{{ step.detail }}</p>
-                </div>
+      <!-- Place laissée au logo 3D (dessiné par la scène derrière la page) -->
+      <div class="cert-visual" aria-hidden="true"></div>
 
-                @if (!last) {
-                  <span class="cert-wire" aria-hidden="true">
-                    <span class="cert-wire-line"></span>
-                    <span class="cert-wire-pulse"></span>
-                    <span class="cert-wire-label">{{ i18n.t().certifications.item }}</span>
-                  </span>
-                }
-              </li>
-            }
-          </ol>
-          } @else {
-          <!-- ── Défi freeCodeCamp : éditeur + panneau de tests ── -->
-          <div class="fcc-ide">
-            <div class="fcc-editor">
-              <div class="fcc-tabs">
-                <span class="fcc-tab"><i class="fa-brands fa-js" aria-hidden="true"></i> {{ cert.file }}</span>
-              </div>
-              <!-- Le code redit les tests à droite : masqué aux lecteurs d'écran -->
-              <pre class="fcc-code" aria-hidden="true"><code>@for (line of cert.code; track $index; let li = $index) {<span class="fcc-line" [style.--line]="li"><span class="fcc-ln">{{ li + 1 }}</span><span class="fcc-src">@for (tok of line; track $index) {<span [class]="'tk-' + tok[0]">{{ tok[1] }}</span>}</span></span>}</code></pre>
-            </div>
+      <div class="cert-panels" [attr.aria-live]="pinned() ? 'polite' : null">
+        @for (cert of certs(); track cert.id; let ci = $index) {
+          <!-- Mode liste : place du logo 3D au-dessus du panneau -->
+          <div class="cert-slot" [attr.data-index]="ci" aria-hidden="true"></div>
+          <article class="cert-panel glass"
+            [attr.data-index]="ci"
+            [class.is-shown]="pinned() && ci === shown()"
+            [attr.inert]="pinned() && ci !== shown() ? '' : null"
+            [attr.aria-labelledby]="'cert-name-' + ci">
 
-            <div class="fcc-tests">
-              <div class="fcc-tests-head">
-                <h3 class="fcc-tests-title">{{ i18n.t().certifications.tests }}</h3>
-                <span class="fcc-count">{{ cert.steps.length }}/{{ cert.steps.length }} {{ i18n.t().certifications.testsPassed }}</span>
-              </div>
-              <ol class="fcc-test-list" [attr.aria-label]="cert.name">
-                @for (step of cert.steps; track $index; let si = $index) {
-                  <li class="fcc-test" [style.--step]="si">
-                    <span class="fcc-test-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
-                    <div>
-                      <p class="fcc-test-title">{{ step.title }}</p>
-                      <p class="fcc-test-detail">{{ step.detail }}</p>
-                    </div>
-                  </li>
-                }
-              </ol>
-            </div>
-          </div>
-          }
+            <span class="cert-badge" data-line>
+              <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+              {{ i18n.t().certifications.verified }}
+            </span>
 
-          <!-- ── Barre de statut de l'exécution ── -->
-          <div class="cert-status">
-            <div class="cert-status-main">
-              <span class="cert-status-badge">
-                <span class="cert-status-dot" aria-hidden="true"></span>
-                {{ cert.status }}
-              </span>
-              <p class="cert-name">
-                <i [class]="cert.logo" aria-hidden="true"></i>
-                {{ cert.name }}
-                <span class="cert-sep" aria-hidden="true">·</span>
-                <time [attr.datetime]="cert.isoDate">{{ cert.date }}</time>
-              </p>
-            </div>
+            <h3 class="cert-name" [id]="'cert-name-' + ci" data-line>{{ cert.name }}</h3>
 
-            <dl class="cert-meta">
+            <p class="cert-issuer" data-line>
+              <i [class]="cert.logo" aria-hidden="true"></i>
+              {{ cert.issuer }}
+              <span class="cert-sep" aria-hidden="true">·</span>
+              <time [attr.datetime]="cert.isoDate">{{ cert.date }}</time>
+            </p>
+
+            <ol class="cert-steps" [attr.aria-label]="i18n.t().certifications.stepsLabel">
+              @for (step of cert.steps; track $index) {
+                <li class="cert-step" data-line>
+                  <span class="cert-step-dot" aria-hidden="true"></span>
+                  <span class="cert-step-title">{{ step.title }}</span>
+                  <span class="cert-step-detail">{{ step.detail }}</span>
+                </li>
+              }
+            </ol>
+
+            <dl class="cert-meta" data-line>
               <div>
                 <dt>{{ i18n.t().certifications.holder }}</dt>
                 <dd>{{ cert.holder }}</dd>
@@ -108,16 +72,33 @@
               </div>
             </dl>
 
-            <a class="btn-primary cert-verify" [href]="cert.url" target="_blank" rel="noopener noreferrer">
+            <a class="btn-primary cert-verify" data-line [href]="cert.url" target="_blank" rel="noopener noreferrer">
               {{ i18n.t().certifications.verify }}
               <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
               <span class="cert-sr">({{ i18n.t().certifications.newTab }})</span>
             </a>
-          </div>
+          </article>
+        }
+      </div>
 
-        </li>
+      <!-- Navigation entre certificats (mode épinglé) -->
+      @if (certs().length > 1) {
+        <div class="cert-nav">
+          <span class="cert-counter" aria-hidden="true">
+            <span class="cert-counter-now">{{ pad(shown() + 1) }}</span> / {{ pad(certs().length) }}
+          </span>
+          <div class="cert-dots">
+            @for (cert of certs(); track cert.id; let ci = $index) {
+              <button type="button" class="cert-dot"
+                (click)="goTo(ci)"
+                [attr.aria-current]="ci === active() ? 'true' : null"
+                [attr.aria-label]="i18n.t().certifications.goTo + ' ' + (ci + 1) + ' ' + i18n.t().certifications.of + ' ' + certs().length + ' : ' + cert.name">
+              </button>
+            }
+          </div>
+        </div>
       }
-    </ul>
+    </div>
 
   </div>
 </section>

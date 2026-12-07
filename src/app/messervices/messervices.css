@@ -1,20 +1,25 @@
 /* ============================================================
    messervices.css — Section "Mes services"
 
-   Panneaux en accordéon :
-   - ordinateur : bandes verticales côte à côte, la bande active
-     s'élargit (flex-grow) et révèle image, texte et technologies
-   - mobile : bandes empilées, la bande active s'agrandit en hauteur
-   Les panneaux sont toujours sombres (texte clair sur image),
-   quel que soit le thème du site.
+   Deux mises en page :
+   - par défaut (mobile, animations réduites) : l'objet 3D dans
+     une zone libre (.svc-slot), puis un carrousel horizontal de
+     cartes de verre complètes (défilement au doigt, aimanté)
+   - .svc-stage.is-pinned (écran large) : la zone est épinglée,
+     les cartes forment un anneau ; leur place est écrite par
+     services-fx.ts (--ring-x, --ring-y, --ring-scale, opacité,
+     z-index). Seule la carte de face (.is-front) montre le détail.
    ============================================================ */
 
 /* ── Section ── */
 .services-section {
+  --svc-ease: cubic-bezier(0.16, 1, 0.3, 1);
   background-color: var(--bg-primary);
   position: relative;
   overflow: hidden;
 }
+
+/* Fond translucide quand la scène 3D est active : voir styles.css (html.webgl-on) */
 
 .services-section::before {
   content: '';
@@ -27,14 +32,10 @@
 }
 
 /* ============================================================
-   EN-TÊTE + COMMANDES
+   EN-TÊTE
    ============================================================ */
 .svc-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .section-header {
@@ -59,11 +60,12 @@
   line-height: 1.7;
 }
 
+/* ── Compteur + flèches ── */
 .svc-controls {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
-  flex-shrink: 0;
 }
 
 .svc-counter {
@@ -96,7 +98,9 @@
   height: 44px;
   border-radius: 50%;
   border: 1px solid var(--btn-secondary-border);
-  background: transparent;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--text-primary);
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
@@ -121,340 +125,216 @@
 }
 
 /* ============================================================
-   PANNEAUX
+   CARTE DE VERRE
    ============================================================ */
-.svc-panels {
-  --svc-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --svc-duration: 6s;
-  display: flex;
-  gap: 8px;
-  height: clamp(460px, 64vh, 580px);
+.svc-ring {
+  list-style: none;
 }
 
-.svc-panel {
+.svc-card {
   position: relative;
-  flex: 1 1 0;
-  min-width: 56px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #0d0d0d;
-  isolation: isolate;
-  color: #f5f5f5;
-  transition: flex-grow 0.85s var(--svc-ease);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 18px;
+  transition: border-color 0.3s ease;
 }
 
-.svc-panel.is-active {
-  flex-grow: 7;
-}
-
-/* ── Image de fond ── */
-.svc-img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1) brightness(0.35) contrast(1.1);
-  transform: scale(1.12);
-  transition: filter 0.8s ease, transform 1.2s var(--svc-ease);
-}
-
-.svc-panel.is-active .svc-img {
-  filter: grayscale(0.1) brightness(0.75) contrast(1.05);
-  transform: scale(1);
-}
-
-/* Dégradé qui garantit la lisibilité du texte en bas */
-.svc-shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(8, 8, 8, 0) 0%, rgba(8, 8, 8, 0.3) 40%, rgba(8, 8, 8, 0.94) 100%);
-}
-
-/* ── Zone cliquable (toute la bande) ── */
-.svc-trigger {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
+/* Le bouton couvre toute la carte : elle est cliquable partout */
+.svc-card-hit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
   padding: 0;
-  border: none;
-  background: transparent;
+  background: none;
   color: inherit;
   cursor: pointer;
   text-align: left;
 }
 
-.svc-panel.is-active .svc-trigger {
-  cursor: default;
-}
-
-.svc-trigger:focus-visible {
-  outline: 2px solid #f5f5f5;
-  outline-offset: -4px;
-  border-radius: 10px;
-}
-
-/* ── Contenu de la bande fermée ── */
-.svc-strip {
+.svc-card-hit::after {
+  content: '';
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 22px 0;
-  transition: opacity 0.35s ease, transform 0.5s var(--svc-ease);
+  border-radius: inherit;
 }
 
-.svc-panel.is-active .svc-strip {
-  opacity: 0;
-  transform: translateX(-12px);
-  pointer-events: none;
+.svc-card-hit:focus-visible {
+  outline: none;
 }
 
-.svc-strip-icon {
-  font-size: 1rem;
-  color: rgba(245, 245, 245, 0.75);
+.svc-card:has(.svc-card-hit:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
 }
 
-.svc-strip-title {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: rgba(245, 245, 245, 0.9);
-}
-
-.svc-strip-num {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
-  color: rgba(245, 245, 245, 0.55);
-}
-
-@media (hover: hover) {
-  .svc-panel:not(.is-active):hover .svc-img {
-    filter: grayscale(1) brightness(0.5) contrast(1.1);
-  }
-
-  .svc-panel:not(.is-active):hover .svc-strip-title {
-    color: #ffffff;
-  }
-}
-
-/* ── Contenu du panneau ouvert ── */
-.svc-body {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 2;
-  /* Largeur fixe : le texte ne se réorganise pas pendant l'ouverture */
-  width: min(520px, 100%);
-  padding: clamp(24px, 3.5vw, 44px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.svc-panel.is-active .svc-body {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.6s ease 0.3s, transform 0.8s var(--svc-ease) 0.3s;
-}
-
-.svc-icon {
+.svc-card-icon {
   display: grid;
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 1.15rem;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  font-size: 1.2rem;
+  color: var(--text-primary);
 }
 
-.svc-title {
-  /* Couleur explicite : la règle globale des titres suit le thème */
-  color: #f5f5f5;
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+.svc-card-num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.svc-card-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
   text-wrap: balance;
 }
 
-.svc-desc {
-  font-size: 0.98rem;
-  line-height: 1.65;
-  color: rgba(245, 245, 245, 0.82);
-  max-width: 46ch;
+.svc-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.svc-tags {
+.svc-card-desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.svc-card-tags {
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  list-style: none;
-  margin-top: 4px;
 }
 
-.svc-tags li {
-  padding: 5px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
+.svc-card-tags li {
+  padding: 4px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: rgba(245, 245, 245, 0.85);
+  color: var(--text-primary);
 }
 
-/* ── Barre de progression du panneau ouvert ── */
-.svc-progress {
+/* ============================================================
+   MISE EN PAGE — liste (défaut) : carrousel horizontal
+   ============================================================ */
+.svc-controls {
+  margin-bottom: 16px;
+}
+
+/* Zone de l'objet 3D, seulement si la scène 3D tourne */
+.svc-slot {
+  display: none;
+}
+
+:host-context(.webgl-on) .svc-stage:not(.is-pinned) .svc-slot {
+  display: block;
+  height: 30vh;
+  min-height: 200px;
+}
+
+.svc-stage:not(.is-pinned) .svc-ring {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 8px;
+  padding: 4px 4px 12px;
+  scrollbar-width: thin;
+}
+
+.svc-stage:not(.is-pinned) .svc-card {
+  flex: 0 0 min(84%, 360px);
+  scroll-snap-align: center;
+}
+
+.svc-stage:not(.is-pinned) .svc-card.is-front {
+  border-color: color-mix(in srgb, var(--text-primary) 35%, var(--glass-border));
+}
+
+/* ============================================================
+   MISE EN PAGE — épinglée : anneau
+   ============================================================ */
+.svc-stage.is-pinned {
+  position: relative;
+  height: calc(100vh - 120px);
+  min-height: 600px;
+}
+
+.is-pinned .svc-controls {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  z-index: 200;
+  margin: 0;
+}
+
+/* Centre de l'anneau : sous l'objet 3D (placé dans le tiers haut) */
+.is-pinned .svc-ring {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: 0;
+  height: 0;
+}
+
+.is-pinned .svc-card {
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.12);
-  opacity: 0;
+  top: 0;
+  width: 380px;
+  translate: calc(-50% + var(--ring-x, 0px)) calc(-50% + var(--ring-y, 0px));
+  scale: var(--ring-scale, 1);
+  will-change: translate, scale, opacity;
+}
+
+.is-pinned .svc-card:not(.is-front) .svc-card-body {
+  display: none;
+}
+
+/* Cartes du fond (.is-far, posée par services-fx.ts) : l'icône suffit */
+.is-pinned .svc-card-title {
   transition: opacity 0.3s ease;
 }
 
-.svc-panel.is-active .svc-progress {
-  opacity: 1;
+.is-pinned .svc-card.is-far .svc-card-title,
+.is-pinned .svc-card.is-far .svc-card-num {
+  opacity: 0;
 }
 
-.svc-progress-bar {
-  display: block;
-  height: 100%;
-  background: #f5f5f5;
-  transform: scaleX(0);
-  transform-origin: left center;
+.is-pinned .svc-card.is-front {
+  border-color: color-mix(in srgb, var(--text-primary) 30%, var(--glass-border));
 }
 
-.svc-panel.is-active .svc-progress-bar {
-  animation: svc-progress var(--svc-duration) linear forwards;
-  animation-play-state: paused;
+.is-pinned .svc-card.is-front .svc-card-body {
+  animation: svc-body-in 0.5s var(--svc-ease) both;
 }
 
-.svc-panels.is-running .svc-panel.is-active .svc-progress-bar {
-  animation-play-state: running;
-}
-
-@keyframes svc-progress {
-  to { transform: scaleX(1); }
-}
-
-/* ============================================================
-   TABLETTE
-   ============================================================ */
-@media (max-width: 1024px) {
-  .svc-panel.is-active {
-    flex-grow: 9;
-  }
-
-  .svc-panel {
-    min-width: 50px;
+@keyframes svc-body-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 
 /* ============================================================
-   MOBILE : bandes empilées
+   PETITS ÉCRANS
    ============================================================ */
-@media (max-width: 768px) {
-  .svc-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
-    margin-bottom: 28px;
+@media (max-width: 480px) {
+  .svc-card {
+    padding: 20px;
   }
 
-  .services-title {
-    font-size: clamp(2.2rem, 11vw, 3rem);
+  .svc-card-title {
+    font-size: 1.15rem;
   }
-
-  .svc-panels {
-    flex-direction: column;
-    height: auto;
-    gap: 6px;
-  }
-
-  .svc-panel {
-    flex: 0 0 64px;
-    min-width: 0;
-    transition: flex-basis 0.7s var(--svc-ease);
-  }
-
-  .svc-panel.is-active {
-    flex-basis: 400px;
-  }
-
-  .svc-strip {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 14px;
-    padding: 0 20px;
-  }
-
-  .svc-strip-title {
-    writing-mode: horizontal-tb;
-    transform: none;
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .svc-panel.is-active .svc-strip {
-    transform: translateY(-10px);
-  }
-
-  .svc-body {
-    width: 100%;
-    padding: 24px 20px 26px;
-  }
-
-  .svc-desc {
-    font-size: 0.92rem;
-  }
-}
-
-/* ============================================================
-   ANIMATIONS RÉDUITES : pas d'avance auto, transitions courtes
-   ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-  .svc-panel,
-  .svc-img,
-  .svc-body,
-  .svc-strip {
-    transition-duration: 0.01s !important;
-    transition-delay: 0s !important;
-  }
-
-  .svc-progress {
-    display: none;
-  }
-}
-
-/* ============================================================
-   TEXTES JUSTIFIÉS (uniquement ceux qui ne sont pas centrés)
-   ============================================================ */
-.svc-desc,
-.services-subtitle {
-  text-align: justify;
-  /* Césure automatique (suit <html lang>) : évite les grands blancs */
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  text-wrap: pretty;
 }
