@@ -760,6 +760,7 @@ html.gsap-on .projects-grid.is-track .project-featured .project-title {
 .si-ionic      { --si: url('/icons/ionic.svg'); }
 .si-springboot { --si: url('/icons/springboot.svg'); }
 .si-laravel    { --si: url('/icons/laravel.svg'); }
+.si-supabase   { --si: url('/icons/supabase.svg'); }
 
 /* ============================================================
    PARCOURS — compteur à rouleaux de l'année

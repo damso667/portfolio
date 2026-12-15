@@ -55,6 +55,8 @@ export class AboutSectionComponent {
     { icon: 'fa-solid fa-server',      label: 'REST API',    color: '#6db33f' },
     { icon: 'si si-postgresql',       label: 'PostgreSQL',  color: '#4169e1' },
     { icon: 'si si-n8n',              label: 'n8n',         color: '#ea4b71' },
+    { icon: 'si si-supabase',         label: 'Supabase',    color: '#3ecf8e' },
+    { icon: 'fa-brands fa-docker',     label: 'Docker',      color: '#2496ed' },
 
   ];
 

@@ -75,6 +75,46 @@ export const PROJETS: Projet[] = [
 
   // ────────────────────────────────────────────────────────────
   {
+    id: 'qalf-motion-studio',
+    titre: 'QALF DEV Motion Studio (plugin Claude Code)',
+    resume:
+      "Un agent monteur vidéo pour les entreprises, livré comme plugin Claude Code. Il fabrique des vidéos de marque en motion design avec Remotion et monte les vidéos filmées par les équipes, en français ou en anglais, aux couleurs du client.",
+    contexte: 'Projet personnel, 2026. Plugin privé, distribué sur invitation GitHub.',
+    role: "Conception et développement complets : agent, skills, projet Remotion, outils de vérification et de découpe de la voix, guides d'installation en français et en anglais.",
+    fonctionnalites: [
+      "Vidéos de marque en motion design : présentation de service, explication, publicité, démo de logiciel, chiffres clés, annonce et story.",
+      'Montage des vidéos filmées : face caméra, interview et tutoriel, avec des habillages animés (b-roll, titres, bandeaux).',
+      'Rendu aux formats 9:16, 16:9, 1:1 et 4:5.',
+      "Fiche marque remplie par questions : logo, couleurs, polices, ton, musique et voix, réutilisée pour chaque nouvelle vidéo.",
+      'Scénario plan par plan validé par le client avant la fabrication, puis contrôle des images avant le rendu.',
+      'Voix de synthèse ElevenLabs découpée réplique par réplique, avec un montage calé sur la voix et un son masterisé.',
+      'Quatre recettes de film de lancement (page HTML filmée à 60 images par seconde) pour les vidéos les plus travaillées.',
+      "Installation en une commande, avec une vérification de la machine avant le premier rendu.",
+    ],
+    image: '/projets/qalf-motion-studio/prompt.jpg',
+    galerie: [
+      '/projets/qalf-motion-studio/prompt.jpg',
+      '/projets/qalf-motion-studio/reponse.jpg',
+      '/projets/qalf-motion-studio/mobile-accroche.jpg',
+      '/projets/qalf-motion-studio/mobile-episode.jpg',
+      '/projets/qalf-motion-studio/mobile-episodes.jpg',
+      '/projets/qalf-motion-studio/fin.jpg',
+    ],
+    demo: '',
+    code: '',
+    technos: [
+      { icone: 'fa-solid fa-robot', nom: 'Claude Code', couleur: '#d97757' },
+      { icone: 'fa-brands fa-react', nom: 'Remotion', couleur: '#61dafb' },
+      { icone: 'fa-brands fa-node-js', nom: 'Node.js', couleur: '#5fa04e' },
+      { icone: 'fa-brands fa-python', nom: 'Python', couleur: '#3776ab' },
+      { icone: 'fa-solid fa-film', nom: 'FFmpeg', couleur: '#007808' },
+      { icone: 'fa-solid fa-microphone', nom: 'ElevenLabs', couleur: '#a0a0a0' },
+    ],
+    enAvant: true,
+  },
+
+  // ────────────────────────────────────────────────────────────
+  {
     id: 'presencencl',
     titre: 'PresenceNCL (SAAS diponible sur contact)',
     resume:
