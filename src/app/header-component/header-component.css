@@ -1,10 +1,9 @@
 /* ============================================================
    header-component.css — HUD de navigation
 
-   Trois îlots de verre biseauté posés au-dessus du décor 3D.
-   La découpe à 45° (coin haut-gauche / coin bas-droit) est le
-   seul motif de forme : îlots, lavis au survol et marqueur la
-   partagent, à deux échelles.
+   Trois pilules de verre posées au-dessus du décor 3D.
+   La pilule est le seul motif de forme : îlots, lavis au survol
+   et marqueur la partagent, à deux échelles.
 
    Toutes les couleurs viennent des variables de styles.css.
    ============================================================ */
@@ -15,29 +14,8 @@
   --hud-h: 54px;
   --tab-h: 36px;
 
-  /* ── Taille du biseau ── */
-  --ch: 12px;
-  --ch-sm: 8px;
-
-  /* Découpe des îlots : haut-gauche et bas-droit coupés à 45° */
-  --chamfer: polygon(
-    var(--ch) 0,
-    100% 0,
-    100% calc(100% - var(--ch)),
-    calc(100% - var(--ch)) 100%,
-    0 100%,
-    0 var(--ch)
-  );
-
-  /* Même découpe, à l'échelle d'un onglet */
-  --chamfer-sm: polygon(
-    var(--ch-sm) 0,
-    100% 0,
-    100% calc(100% - var(--ch-sm)),
-    calc(100% - var(--ch-sm)) 100%,
-    0 100%,
-    0 var(--ch-sm)
-  );
+  /* ── Arrondi : bouts en demi-cercle, quelle que soit la hauteur ── */
+  --pill: 999px;
 
   /* Arête des îlots : dérivée du texte, donc lisible dans les deux thèmes */
   --hud-edge: color-mix(in srgb, var(--text-primary) 16%, transparent);
@@ -82,11 +60,11 @@
 }
 
 /* ============================================================
-   ÎLOT — le verre biseauté commun aux trois blocs
+   ÎLOT — le verre arrondi commun aux trois blocs
 
    Deux couches superposées : l'arête d'abord, puis le verre en
-   retrait de 1px. C'est ce qui donne un filet net sur les
-   diagonales, qu'une simple bordure ne sait pas suivre.
+   retrait de 1px. Le filet garde la même épaisseur tout autour
+   des bouts ronds.
    Les enfants ne sont jamais découpés : les anneaux de focus
    restent entiers.
    ============================================================ */
@@ -96,6 +74,7 @@
   display: flex;
   align-items: center;
   height: var(--hud-h);
+  border-radius: var(--pill);
   pointer-events: auto;
   box-shadow: var(--shadow-card);
   transition: height 0.45s var(--hud-ease);
@@ -110,7 +89,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  clip-path: var(--chamfer);
+  border-radius: inherit;
 }
 
 /* L'arête */
@@ -132,20 +111,20 @@
 .hud-brand {
   justify-self: start;
   gap: 10px;
-  padding: 0 16px 0 13px;
+  padding: 0 20px 0 18px;
   animation-delay: 0.05s;
 }
 
 .hud-dock {
   justify-self: center;
-  padding: 0 8px;
+  padding: 0 9px;
   animation-delay: 0.15s;
 }
 
 .hud-actions {
   justify-self: end;
   gap: 4px;
-  padding: 0 7px;
+  padding: 0 9px;
   animation-delay: 0.25s;
 }
 
@@ -229,6 +208,7 @@
   justify-content: center;
   height: var(--tab-h);
   padding: 0 14px;
+  border-radius: var(--pill);
   background: none;
   border: none;
   cursor: pointer;
@@ -240,13 +220,13 @@
   transition: color 0.25s ease;
 }
 
-/* Lavis biseauté au survol — même découpe que les îlots */
+/* Lavis arrondi au survol */
 .nav-tab::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  clip-path: var(--chamfer-sm);
+  border-radius: inherit;
   background: transparent;
   transition: background 0.25s ease;
 }
@@ -272,19 +252,10 @@
   height: var(--tab-h);
   margin-top: calc(var(--tab-h) / -2);
   background: var(--accent-glow);
-  clip-path: var(--chamfer-sm);
+  border-radius: var(--pill);
+  /* Fin contour : l'ellipse se lit d'un coup d'œil dans les deux thèmes */
+  box-shadow: inset 0 0 0 1px var(--hud-edge-hot);
   pointer-events: none;
-}
-
-/* La barre d'état, sous l'onglet */
-.nav-marker::after {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 0;
-  height: 2px;
-  background: var(--text-primary);
 }
 
 /* Pas de transition au tout premier placement */
@@ -306,6 +277,7 @@
   gap: 7px;
   height: var(--tab-h);
   padding: 0 13px;
+  border-radius: var(--pill);
   background: none;
   border: none;
   cursor: pointer;
@@ -324,7 +296,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  clip-path: var(--chamfer-sm);
+  border-radius: inherit;
   background: transparent;
   transition: background 0.25s ease;
 }
@@ -388,6 +360,36 @@
 }
 
 /* ============================================================
+   TABLETTE — on resserre pour que les trois îlots tiennent
+   ============================================================ */
+@media (min-width: 769px) and (max-width: 930px) {
+  .hud-row {
+    gap: 8px;
+    padding: 0 14px;
+  }
+
+  .nav-tab {
+    padding: 0 10px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 845px) {
+  .nav-tab {
+    padding: 0 7px;
+  }
+
+  /* L'icône suffit : le nom accessible est porté par l'aria-label */
+  .hud-cv {
+    width: var(--tab-h);
+    padding: 0;
+  }
+
+  .hud-action-label {
+    display: none;
+  }
+}
+
+/* ============================================================
    MOBILE — le dock des sections descend à portée du pouce
 
    Plus de hamburger : les cinq sections restent visibles, la
@@ -398,7 +400,6 @@
   :host {
     --hud-top: 12px;
     --hud-h: 44px;
-    --ch: 10px;
   }
 
   .hud.is-scrolled {
@@ -414,7 +415,7 @@
 
   .hud-brand {
     gap: 8px;
-    padding: 0 13px 0 11px;
+    padding: 0 16px 0 14px;
   }
 
   .brand-glyph {
@@ -491,8 +492,7 @@
 
   .nav-tab.is-active::after {
     background: var(--accent-glow);
-    /* Barre d'état en haut de la pastille */
-    box-shadow: inset 0 2px 0 var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--hud-edge-hot);
   }
 
   .nav-tab.is-active .nav-label {
