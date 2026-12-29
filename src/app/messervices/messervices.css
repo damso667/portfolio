@@ -278,7 +278,16 @@
   margin: 0;
 }
 
-/* Centre de l'anneau : sous l'objet 3D (placé dans le tiers haut) */
+/* Place du logo 3D : au-dessus de l'anneau (lue par services-fx.ts) */
+.is-pinned .svc-slot {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44%;
+  pointer-events: none;
+}
+
+/* Centre de l'anneau : sous le logo 3D */
 .is-pinned .svc-ring {
   position: absolute;
   left: 50%;
@@ -341,11 +350,10 @@
 
 /* ============================================================
    MOBILE / TABLETTE (mode liste) — refonte
-   Ordre : titre → objet 3D (compact) → carte, qui chevauche le
-   bas de l'objet → commandes sous la carte (segments de
-   progression, compteur, flèches). Une carte et ses commandes
-   tiennent ensemble à l'écran ; la carte suivante dépasse à
-   droite pour inviter à glisser.
+   Ordre : titre → logo 3D → carte → commandes sous la carte
+   (segments de progression, compteur, flèches). Le logo, sa carte
+   et ses commandes tiennent ensemble à l'écran ; la carte suivante
+   dépasse à droite pour inviter à continuer.
    ============================================================ */
 .svc-dots {
   display: none;
@@ -376,9 +384,11 @@
   }
 
   :host-context(.webgl-on) .svc-stage:not(.is-pinned) .svc-slot {
-    height: 26vh;
-    min-height: 170px;
-    max-height: 240px;
+    /* Ce qui reste une fois posés le header, la carte, les commandes et
+       le dock du bas (556px) ; svh : ne bouge pas avec la barre d'adresse */
+    height: clamp(112px, calc(100vh - 556px), 28vh);
+    height: clamp(112px, calc(100svh - 556px), 28svh);
+    min-height: 0;
   }
 
   .svc-stage:not(.is-pinned) .svc-ring {
@@ -393,11 +403,6 @@
 
   .svc-stage:not(.is-pinned) .svc-ring::-webkit-scrollbar {
     display: none;
-  }
-
-  /* La carte vient chevaucher le bas de l'objet 3D */
-  :host-context(.webgl-on) .svc-stage:not(.is-pinned) .svc-ring {
-    margin-top: -36px;
   }
 
   .svc-stage:not(.is-pinned) .svc-card {
@@ -467,6 +472,28 @@
 
   .svc-stage:not(.is-pinned) .svc-counter-sep {
     width: 10px;
+  }
+}
+
+/* Téléphones courts : carte resserrée, pour que les commandes
+   restent au-dessus du dock du bas */
+@media (max-width: 900px) and (max-height: 700px) {
+  .svc-stage:not(.is-pinned) .svc-card {
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-card-body {
+    gap: 10px;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-card-desc {
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-controls {
+    margin-top: 6px;
   }
 }
 

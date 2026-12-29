@@ -9,7 +9,7 @@
 export const BURST_RADIUS = 2.5;
 
 /** Accélération puis décélération (cubique) */
-function easeInOut(t: number): number {
+export function easeInOut(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 

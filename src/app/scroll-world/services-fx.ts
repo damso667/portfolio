@@ -3,30 +3,43 @@
 //
 //  - Épinglé (écran large) : la zone .svc-stage reste à l'écran ;
 //    le scroll fait tourner l'anneau de cartes (ring-layout.ts) et
-//    s'arrête toujours sur une carte de face (snap). L'objet 3D
-//    au-dessus prend la forme du service de face (state.svcMorph).
-//  - Liste (mobile, animations réduites) : l'objet 3D se place dans
-//    la zone libre (.svc-slot) et prend la forme de la carte au
-//    centre du carrousel.
+//    s'arrête toujours sur une carte de face (snap). Le logo 3D
+//    au-dessus prend la forme du service de face.
+//  - Mobile : la zone s'épingle aussi, le scroll fait glisser les
+//    cartes ; le logo reste au-dessus de sa carte et la suit.
+//  - Animations réduites : carrousel au doigt, le logo se place
+//    au-dessus de la carte active.
+// Le logo est accroché à son emplacement (.svc-slot) et relu à
+// chaque image : voir stage-layout.ts.
 // Renvoie la fonction de nettoyage.
 // ============================================================
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { plateau } from './morph-math';
+import { easeInOut, plateau } from './morph-math';
 import { ringLayout } from './ring-layout';
-import { currentScene, whenScene } from './scene-bridge';
-import type { ScrollScene } from './scroll-scene';
+import { bindStage, currentScene } from './scene-bridge';
+import { Box, placeIn } from './stage-layout';
 import { STAGE_ACTIVE_EVENT, STAGE_GOTO_EVENT, dispatchStage } from './stage-events';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Placement par défaut de l'objet 3D, restauré au nettoyage */
-const DEFAULT_PLACE = { svcX: 0, svcY: 0, svcSize: 0.38 };
-/** Épinglé : dans le tiers haut, au-dessus de l'anneau */
-const PINNED_PLACE = { svcX: 0, svcY: 0.42, svcSize: 0.3 };
-const LIST_SIZE = 0.24;
+/** Part de l'emplacement occupée par le logo */
+const PINNED_FILL = { w: 0.6, h: 0.8 };
+/** Au-dessus d'une seule carte : w est la part de la largeur de cette carte */
+const LIST_FILL = { w: 0.94, h: 0.86 };
+
+const centerX = (el: Element): number => {
+  const rect = el.getBoundingClientRect();
+  return rect.left + rect.width / 2;
+};
+
+/** Espace libre au-dessus d'une carte : hauteur de l'emplacement, largeur de la carte */
+const above = (slot: HTMLElement, card: HTMLElement): Box => {
+  const { left, top, height } = slot.getBoundingClientRect();
+  return { left, top, height, width: card.offsetWidth };
+};
 
 /** Au-delà de cette profondeur, la carte n'a plus de flou (performances) */
 const FLAT_DEPTH = 0.6;
@@ -36,7 +49,8 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
   const section = document.querySelector<HTMLElement>('#services');
   const stage = section?.querySelector<HTMLElement>('.svc-stage');
   const ring = stage?.querySelector<HTMLElement>('.svc-ring');
-  if (!section || !stage || !ring) return () => {};
+  const slot = stage?.querySelector<HTMLElement>('.svc-slot');
+  if (!section || !stage || !ring || !slot) return () => {};
 
   const cards = gsap.utils.toArray<HTMLElement>('.svc-card', ring);
   const n = cards.length;
@@ -48,13 +62,6 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
     active = index;
     dispatchStage(section, STAGE_ACTIVE_EVENT, index);
   };
-
-  const place = mode.pinned ? PINNED_PLACE : { ...DEFAULT_PLACE, svcSize: LIST_SIZE };
-  cleanups.push(whenScene((scene) => Object.assign(scene.state, place)));
-  cleanups.push(() => {
-    const scene = currentScene();
-    if (scene) Object.assign(scene.state, DEFAULT_PLACE);
-  });
 
   if (mode.pinned && n > 1) {
     // Place chaque carte sur l'anneau pour une rotation donnée
@@ -102,14 +109,18 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
       },
       onUpdate: () => {
         layout(proxy.rotation);
-        const scene = currentScene();
-        // Paliers : la forme reste nette autour de chaque carte de face
-        if (scene) scene.state.svcMorph = plateau(proxy.rotation, 0.25);
         announce(Math.round(proxy.rotation));
       },
     });
     cleanups.push(() => tween.scrollTrigger?.kill());
     cleanups.push(() => tween.kill());
+
+    // Paliers : la forme reste nette autour de chaque carte de face
+    cleanups.push(
+      bindStage('svc', (view) => [
+        placeIn(slot.getBoundingClientRect(), view, plateau(proxy.rotation, 0.25), PINNED_FILL),
+      ]),
+    );
 
     // Avant tout scroll : l'anneau est déjà en place
     layout(0);
@@ -134,15 +145,6 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
       gsap.set(ring, { clearProps: 'x' });
     });
 
-    const slot = stage.querySelector<HTMLElement>('.svc-slot');
-    const follow = () => {
-      const scene = currentScene();
-      const rect = slot?.getBoundingClientRect();
-      if (scene && rect && rect.height > 0) {
-        scene.state.svcY = 1 - (2 * (rect.top + rect.height / 2)) / window.innerHeight;
-      }
-    };
-
     // Décalage qui amène la carte i au centre de l'écran
     const centerOf = (i: number) => {
       const card = cards[i];
@@ -151,16 +153,26 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
 
     const steps = n - 1;
     const proxy = { p: 0 };
+    /** Carte de gauche du couple affiché (la suivante est à i + 1) */
+    const leftIndex = () => Math.min(Math.floor(proxy.p), steps - 1);
     const render = () => {
       // Interpolation entre deux cartes voisines (les cartes ont la même largeur)
-      const i = Math.min(Math.floor(proxy.p), steps - 1);
+      const i = leftIndex();
       const t = proxy.p - i;
       gsap.set(ring, { x: -(centerOf(i) + (centerOf(i + 1) - centerOf(i)) * t) });
-      const scene = currentScene();
-      if (scene) scene.state.svcMorph = plateau(proxy.p, 0.25);
       announce(Math.round(proxy.p));
-      follow();
     };
+
+    // Le logo suit sa carte ; en éclatant, il rejoint la carte suivante
+    cleanups.push(
+      bindStage('svc', (view) => {
+        const i = leftIndex();
+        const morph = plateau(proxy.p, 0.25);
+        const from = centerX(cards[i]);
+        const x = from + (centerX(cards[i + 1]) - from) * easeInOut(morph - i);
+        return [placeIn(above(slot, cards[i]), view, morph, LIST_FILL, x)];
+      }),
+    );
 
     const tween = gsap.to(proxy, {
       p: steps,
@@ -194,33 +206,18 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
     section.addEventListener(STAGE_GOTO_EVENT, onGoto);
     cleanups.push(() => section.removeEventListener(STAGE_GOTO_EVENT, onGoto));
   } else {
-    // Liste (animations réduites) : l'objet suit la zone libre au-dessus du carrousel
-    const slot = stage.querySelector<HTMLElement>('.svc-slot');
-    const follow = () => {
-      const scene = currentScene();
-      if (!scene) return;
-      const rect = slot?.getBoundingClientRect();
-      if (rect && rect.height > 0) {
-        scene.state.svcY = 1 - (2 * (rect.top + rect.height / 2)) / window.innerHeight;
-      }
-      if (mode.reduce) scene.renderOnce();
-    };
+    // Liste (animations réduites) : le logo se place au-dessus de la carte active
+    cleanups.push(
+      bindStage('svc', (view) => {
+        const index = Math.max(active, 0);
+        return [placeIn(above(slot, cards[index]), view, index, LIST_FILL, centerX(cards[index]))];
+      }),
+    );
 
-    const morphTo = (scene: ScrollScene, index: number) => {
-      gsap.to(scene.state, {
-        svcMorph: index,
-        duration: mode.reduce ? 0 : 1.2,
-        ease: 'power2.inOut',
-        overwrite: 'auto',
-        onUpdate: follow,
-        onComplete: follow,
-      });
-    };
-
+    // Sans boucle d'animation, la scène est redessinée à la demande
     const choose = (index: number) => {
       announce(index);
-      const scene = currentScene();
-      if (scene) morphTo(scene, index);
+      currentScene()?.renderOnce();
     };
 
     // Flèches et clic : le composant choisit la carte (pas de preventDefault)
@@ -251,7 +248,10 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
     let frame = 0;
     const onScroll = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(pick);
+      frame = requestAnimationFrame(() => {
+        pick();
+        currentScene()?.renderOnce();
+      });
     };
     ring.addEventListener('scroll', onScroll, { passive: true });
     cleanups.push(() => {
@@ -259,16 +259,6 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
       cancelAnimationFrame(frame);
     });
     choose(0);
-
-    // Suit le défilement de la page tant que la section est à l'écran
-    const tracker = ScrollTrigger.create({
-      trigger: section,
-      start: 'top bottom',
-      end: 'bottom top',
-      onUpdate: follow,
-      onToggle: follow,
-    });
-    cleanups.push(() => tracker.kill());
   }
 
   // Le composant change sa mise en page (épinglé / liste) au même

@@ -8,7 +8,7 @@
 // Import "type" uniquement : Three.js reste hors du bundle initial.
 // ============================================================
 
-import type { ScrollScene } from './scroll-scene';
+import type { ScrollScene, StageId, StagePlacer } from './scroll-scene';
 
 let scene: ScrollScene | null = null;
 const waiting = new Set<(scene: ScrollScene) => void>();
@@ -33,4 +33,17 @@ export function whenScene(cb: (scene: ScrollScene) => void): () => void {
 
 export function currentScene(): ScrollScene | null {
   return scene;
+}
+
+/**
+ * Accroche les logos en particules d'une section à la page, dès que
+ * la scène existe (et à nouveau si elle est recréée).
+ * Renvoie la fonction qui les retire.
+ */
+export function bindStage(id: StageId, place: StagePlacer): () => void {
+  const off = whenScene((ready) => ready.setStage(id, place));
+  return () => {
+    off();
+    scene?.setStage(id, null);
+  };
 }

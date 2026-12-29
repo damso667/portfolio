@@ -72,8 +72,10 @@
 
 :host-context(.webgl-on) .cert-stage:not(.is-pinned) .cert-slot {
   display: block;
-  height: 34vh;
-  min-height: 200px;
+  height: 28vh;
+  height: 28svh;
+  min-height: 170px;
+  max-height: 260px;
   margin-bottom: -24px;
 }
 
@@ -91,7 +93,8 @@
 
 .is-pinned .cert-visual {
   display: block;
-  grid-row: 1 / -1;
+  /* Même rangée que le panneau : le logo est centré à sa hauteur */
+  grid-row: 1;
 }
 
 .is-pinned .cert-panels {

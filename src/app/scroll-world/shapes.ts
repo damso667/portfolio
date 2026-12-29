@@ -87,6 +87,17 @@ function normalize(p: Float32Array, by: 'height' | 'max', maxDepth = Infinity): 
   return p;
 }
 
+/** Largeur d'une forme normalisée, rapportée à SHAPE_HEIGHT */
+export function shapeAspect(p: Float32Array): number {
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < p.length; i += 3) {
+    min = Math.min(min, p[i]);
+    max = Math.max(max, p[i]);
+  }
+  return max > min ? (max - min) / SHAPE_HEIGHT : 0;
+}
+
 // ── Primitives ──
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
