@@ -27,6 +27,7 @@ import { Messervices } from './messervices/messervices';
 import { CertificationsSection } from './certifications-section/certifications-section';
 import { IntroLoader, INTRO_DONE_EVENT } from './intro-loader/intro-loader';
 import { ScrollWorld } from './scroll-world/scroll-world';
+import { WhatsappButton } from './whatsapp-button/whatsapp-button';
 import { initScrollFx } from './scroll-world/scroll-fx';
 @Component({
   selector: 'app-root',         // Correspond à <app-root> dans index.html
@@ -43,6 +44,7 @@ import { initScrollFx } from './scroll-world/scroll-fx';
     CertificationsSection,
     ContactSectionComponent,
     FooterComponent,
+    WhatsappButton,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css'],

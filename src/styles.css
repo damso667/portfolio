@@ -526,6 +526,13 @@ a:hover {
    (voir src/app/header-component/)
    ============================================================ */
 
+/* Bouton WhatsApp flottant (whatsapp-button/) : sa taille, et la
+   place que lui laissent les commandes en bas à droite */
+:root {
+  --wa-size: 56px;
+  --wa-space: 68px;
+}
+
 /* Un lien d'ancre ou une cible de focus ne doit pas finir
    sous les îlots du haut (WCAG 2.2 — focus non masqué). */
 html {
@@ -540,9 +547,14 @@ html {
     scroll-padding-bottom: 92px;
   }
 
-  /* Un champ a le focus : le dock s'efface pour ne masquer ni le
-     formulaire ni la zone du clavier. */
-  body:has(input:focus, textarea:focus, select:focus) .hud-dock {
+  :root {
+    --wa-size: 52px;
+    --wa-space: 62px;
+  }
+
+  /* Un champ a le focus : le dock et le bouton WhatsApp s'effacent
+     pour ne masquer ni le formulaire ni la zone du clavier. */
+  body:has(input:focus, textarea:focus, select:focus) :is(.hud-dock, .wa-float) {
     transform: translateY(150%);
     opacity: 0;
     pointer-events: none;

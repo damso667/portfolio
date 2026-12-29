@@ -317,6 +317,11 @@ const fr = {
     backTop: 'Retour en haut de la page',
   },
 
+  /** Bouton flottant */
+  whatsapp: {
+    label: 'Discuter avec moi sur WhatsApp',
+  },
+
   /** Lignes qui défilent derrière la photo du hero (scroll-fx) */
   heroRows: [
     'Angular — Spring Boot — Ionic — Laravel — ',

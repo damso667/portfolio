@@ -497,8 +497,19 @@
   }
 }
 
+/* Sous 1336px, le bouton WhatsApp flottant arrive sur les commandes */
+@media (max-width: 1335px) {
+  .is-pinned .svc-controls {
+    right: var(--wa-space);
+  }
+}
+
 /* Les marges du site passent à 16px sous 768px (styles.css) */
 @media (max-width: 768px) {
+  .svc-stage:not(.is-pinned) .svc-controls {
+    padding-right: var(--wa-space);
+  }
+
   .svc-stage:not(.is-pinned) .svc-ring {
     margin-inline: -16px;
     padding-inline: 16px;

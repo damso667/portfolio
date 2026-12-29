@@ -126,6 +126,13 @@
   padding-top: 20px;
 }
 
+/* Sous 1336px, le bouton WhatsApp flottant arrive sur les pastilles */
+@media (max-width: 1335px) {
+  .is-pinned .cert-nav {
+    padding-right: var(--wa-space);
+  }
+}
+
 /* ============================================================
    PANNEAU DE VERRE
    ============================================================ */

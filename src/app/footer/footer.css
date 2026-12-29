@@ -198,6 +198,13 @@
   transform: translateY(-3px);
 }
 
+/* Le bouton WhatsApp flottant ne recouvre pas "retour en haut" */
+@media (min-width: 481px) and (max-width: 1335px) {
+  .footer-bottom {
+    padding-right: var(--wa-space);
+  }
+}
+
 /* ============================================================
    RESPONSIVE — TABLETTE
    ============================================================ */
@@ -246,7 +253,8 @@
   }
 
   .back-to-top {
-    margin-left: 0;
+    /* À gauche du bouton WhatsApp flottant */
+    margin: 0 var(--wa-space) 0 0;
     align-self: flex-end;
   }
 }
