@@ -28,7 +28,8 @@ export class ParticleMorph {
   private geometry = new BufferGeometry();
   private lastMorph = Number.NaN;
 
-  constructor(count: number, material: PointsMaterial, random: () => number = Math.random) {
+  /** `spread` : ampleur de l'éclatement (1 = BURST_RADIUS) */
+  constructor(count: number, material: PointsMaterial, random: () => number = Math.random, spread = 1) {
     this.positions = new Float32Array(count * 3);
     this.burst = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
@@ -36,7 +37,7 @@ export class ParticleMorph {
       const u = random() * 2 - 1;
       const a = random() * Math.PI * 2;
       const ring = Math.sqrt(1 - u * u);
-      const len = BURST_RADIUS * (0.35 + 0.65 * random());
+      const len = BURST_RADIUS * spread * (0.35 + 0.65 * random());
       this.burst[i * 3] = ring * Math.cos(a) * len;
       this.burst[i * 3 + 1] = u * len;
       this.burst[i * 3 + 2] = ring * Math.sin(a) * len;
