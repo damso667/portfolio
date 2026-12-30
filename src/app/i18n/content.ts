@@ -266,6 +266,16 @@ const fr = {
           { title: 'Certificat délivré', detail: 'Par freeCodeCamp le 27 novembre 2026' },
         ],
       },
+      {
+        name: 'Engineer AI Agents with Agent Development Kit (ADK)',
+        issuer: 'Google Cloud',
+        date: '30 décembre 2026',
+        steps: [
+          { title: 'Badge de compétence, niveau intermédiaire', detail: 'Agents IA, Agent Development Kit, entraînement de modèles' },
+          { title: 'Épreuve pratique réussie', detail: 'Challenge lab Google Cloud' },
+          { title: 'Badge délivré', detail: 'Par Google Cloud le 30 décembre 2026, via Credly' },
+        ],
+      },
     ],
   },
 
