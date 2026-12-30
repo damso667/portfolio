@@ -109,7 +109,7 @@
       <button
         type="button"
         class="hud-action hud-theme"
-        (click)="onThemeToggle()"
+        (click)="onThemeToggle($event)"
         [attr.aria-label]="themeLabel">
         @if (currentTheme === 'dark') {
           <i class="fa-solid fa-moon" aria-hidden="true"></i>
