@@ -244,7 +244,7 @@ const fr = {
     stepsLabel: 'Parcours',
     // Un certificat par bloc, dans le même ordre que `meta` dans
     // certifications-section.ts. L'affichage est trié par date
-    // (le plus récent en premier).
+    // (le plus récent en premier ; à date égale, le dernier ajouté).
     items: [
       {
         name: 'n8n Quickstart',
@@ -272,6 +272,16 @@ const fr = {
         date: '30 décembre 2026',
         steps: [
           { title: 'Badge de compétence, niveau intermédiaire', detail: 'Agents IA, Agent Development Kit, entraînement de modèles' },
+          { title: 'Épreuve pratique réussie', detail: 'Challenge lab Google Cloud' },
+          { title: 'Badge délivré', detail: 'Par Google Cloud le 30 décembre 2026, via Credly' },
+        ],
+      },
+      {
+        name: 'Implement DevOps Workflows in Google Cloud',
+        issuer: 'Google Cloud',
+        date: '30 décembre 2026',
+        steps: [
+          { title: 'Badge de compétence, niveau intermédiaire', detail: 'Pipelines CI/CD, Cloud Build, déploiements sur Google Kubernetes Engine (GKE)' },
           { title: 'Épreuve pratique réussie', detail: 'Challenge lab Google Cloud' },
           { title: 'Badge délivré', detail: 'Par Google Cloud le 30 décembre 2026, via Credly' },
         ],

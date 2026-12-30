@@ -18,22 +18,30 @@ const section = (f: ComponentFixture<CertificationsSection>) =>
   (f.nativeElement as HTMLElement).querySelector('section') as HTMLElement;
 
 describe('CertificationsSection', () => {
-  it('un panneau par certificat, le plus récent en premier (Google Cloud, freeCodeCamp, n8n)', () => {
+  it('un panneau par certificat, le plus récent en premier, et à date égale le dernier ajouté', () => {
     const f = setup(false);
     const names = Array.from(f.nativeElement.querySelectorAll('.cert-panel .cert-name'), (el: Element) => el.textContent!.trim());
-    expect(names.length).toBe(3);
-    expect(names[0]).toContain('Agent Development Kit');
-    expect(names[1]).toContain('JavaScript');
-    expect(names[2]).toContain('n8n');
+    expect(names.length).toBe(4);
+    expect(names[0]).toContain('DevOps');
+    expect(names[1]).toContain('Agent Development Kit');
+    expect(names[2]).toContain('JavaScript');
+    expect(names[3]).toContain('n8n');
+  });
+
+  it('chaque certificat a son propre logo, dans le panneau et en particules', () => {
+    const certs = setup(false).componentInstance.certs();
+    expect(new Set(certs.map((c) => c.logo)).size).toBe(certs.length);
+    expect(new Set(certs.map((c) => JSON.stringify(c.shape))).size).toBe(certs.length);
   });
 
   it("chaque panneau a un lien Vérifier vers l'URL du certificat, target _blank, rel noopener", () => {
     const f = setup(false);
     const links = f.nativeElement.querySelectorAll('.cert-panel a.cert-verify') as NodeListOf<HTMLAnchorElement>;
-    expect(links.length).toBe(3);
-    expect(links[0].href).toContain('credly.com/badges/');
-    expect(links[1].href).toContain('freecodecamp.org/certification/');
-    expect(links[2].href).toContain('learn.n8n.io/certificates/');
+    expect(links.length).toBe(4);
+    expect(links[0].href).toContain('credly.com/badges/3d0ca5b0');
+    expect(links[1].href).toContain('credly.com/badges/530e71d1');
+    expect(links[2].href).toContain('freecodecamp.org/certification/');
+    expect(links[3].href).toContain('learn.n8n.io/certificates/');
     links.forEach((a) => {
       expect(a.target).toBe('_blank');
       expect(a.rel).toContain('noopener');
@@ -43,7 +51,7 @@ describe('CertificationsSection', () => {
   it('autant de pastilles que de certificats, aria-current sur la première', () => {
     const f = setup(true);
     const dots = f.nativeElement.querySelectorAll('.cert-dot') as NodeListOf<HTMLButtonElement>;
-    expect(dots.length).toBe(3);
+    expect(dots.length).toBe(4);
     expect(dots[0].getAttribute('aria-current')).toBe('true');
     expect(dots[1].getAttribute('aria-current')).toBeNull();
   });
