@@ -51,18 +51,9 @@ const fr = {
 
   intro: {
     aria: 'Introduction du portfolio',
-    prompt: 'visiteur@noubam-dev: ~/portfolio',
+    loading: 'Chargement du portfolio',
     skip: "Passer l'intro",
     skipKey: 'Échap',
-    script: [
-      { kind: 'cmd', text: 'whoami' },
-      { kind: 'out', text: 'noubam_adrien : développeur full stack' },
-      { kind: 'cmd', text: 'cd ~/portfolio && npm run start' },
-      { kind: 'progress', text: 'Compilation des modules' },
-      { kind: 'ok', text: 'angular · spring-boot · ionic · laravel · postgresql · mysql' },
-      { kind: 'out', text: "Serveur prêt, ouverture de l'espace de travail…" },
-      { kind: 'welcome', text: 'Bienvenue.' },
-    ],
   },
 
   hero: {

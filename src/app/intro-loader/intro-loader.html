@@ -1,56 +1,83 @@
 <!-- ============================================================
-     intro-loader.html — Terminal d'ouverture
+     intro-loader.html — Ouverture QALF DEV
+     .rideau descend et .scene remonte d'autant : l'image reste
+     fixe pendant que « Le Trait » découvre le site.
      ============================================================ -->
-@if (visible) {
-  <div class="intro" [class.leaving]="leaving" (click)="skip()"
+@if (visible()) {
+  <div #racine class="intro" data-theme="dark" (click)="skip()"
     role="dialog" aria-modal="true" [attr.aria-label]="i18n.t().intro.aria">
 
-    <!-- Grille en perspective + lueur -->
-    <div class="intro-grid" aria-hidden="true"></div>
-    <div class="intro-glow" aria-hidden="true"></div>
+    <div class="rideau">
+      <div class="scene">
+        <div class="sol" aria-hidden="true"></div>
 
-    <!-- Fenêtre de terminal -->
-    <div class="term">
-      <div class="term-bar">
-        <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="term-title">{{ i18n.t().intro.prompt }}</span>
-      </div>
+        <div class="signature">
 
-      <div class="term-body" aria-live="polite">
-        @for (line of lines; track $index) {
-          <div class="line" [class]="'line line-' + line.kind">
-            @switch (line.kind) {
-              @case ('cmd') {
-                <span class="prompt">❯</span> <span>{{ line.shown }}</span>
-              }
-              @case ('ok') {
-                <span class="tag-ok">[ OK ]</span> <span>{{ line.shown }}</span>
-              }
-              @case ('progress') {
-                <span class="muted">{{ line.shown }}</span>
-                <span class="bar">{{ progressBlocks(line) }}</span>
-                <span class="pct">{{ line.progress | number:'1.0-0' }}%</span>
-              }
-              @case ('welcome') {
-                <span class="welcome">{{ line.shown }}</span>
-              }
-              @default {
-                <span class="muted">{{ line.shown }}</span>
-              }
-            }
-            @if ($last && !line.done) {
-              <span class="caret" aria-hidden="true"></span>
-            }
+          <!-- Le Q : son arc est la barre de chargement -->
+          <div class="q" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+            [attr.aria-label]="i18n.t().intro.loading">
+            <svg viewBox="40 43 116 116" aria-hidden="true">
+              <defs>
+                <filter id="intro-lueur-q" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="7" />
+                </filter>
+              </defs>
+              <g [attr.transform]="q.transform">
+                <path class="piste" [attr.d]="q.arc" />
+                <g class="lueur" filter="url(#intro-lueur-q)">
+                  <path class="arc" pathLength="1" [attr.d]="q.arc" />
+                  <path class="queue" pathLength="1" [attr.d]="q.queue" />
+                </g>
+                <g class="trace">
+                  <path class="arc" pathLength="1" [attr.d]="q.arc" />
+                  <path class="queue" pathLength="1" [attr.d]="q.queue" />
+                </g>
+                <g class="tete">
+                  <circle class="tete-halo" r="11" filter="url(#intro-lueur-q)" />
+                  <circle class="tete-coeur" r="4" />
+                </g>
+              </g>
+            </svg>
+            <span class="pourcent" aria-hidden="true">0</span>
           </div>
-        }
-        @if (lines.length === 0) {
-          <div class="line"><span class="prompt">❯</span> <span class="caret" aria-hidden="true"></span></div>
-        }
+
+          <!-- QALF DEV, écrit lettre par lettre -->
+          <svg class="nom" viewBox="196 68 460 68" role="img" aria-label="QALF DEV">
+            <defs>
+              <filter id="intro-lueur-nom" x="-10%" y="-60%" width="120%" height="220%">
+                <feGaussianBlur stdDeviation="7" />
+              </filter>
+            </defs>
+            <g transform="translate(202 67)">
+              <g class="lueur" filter="url(#intro-lueur-nom)">
+                @for (l of lettres; track l.x) {
+                  <path class="lettre" pathLength="1" [attr.transform]="'translate(' + l.x + ' 0)'" [attr.d]="l.d" />
+                }
+              </g>
+              <g class="trace">
+                @for (l of lettres; track l.x) {
+                  <path class="lettre" pathLength="1" [attr.transform]="'translate(' + l.x + ' 0)'" [attr.d]="l.d" />
+                }
+              </g>
+            </g>
+          </svg>
+
+          <!-- Signature de fin des vidéos -->
+          <svg class="vie" viewBox="6 -77 466 81" role="img" aria-label="Vie sur vous !">
+            <path [attr.d]="vieSurVous" />
+          </svg>
+          <!-- Image introuvable : on la masque plutôt que d'afficher une icône cassée -->
+          <img #main class="main" src="/marque/main-vie.webp" width="266" height="520" alt=""
+            (error)="main.style.visibility = 'hidden'" />
+        </div>
+
+        <button type="button" class="intro-skip" (click)="skip(); $event.stopPropagation()">
+          {{ i18n.t().intro.skip }} <kbd>{{ i18n.t().intro.skipKey }}</kbd>
+        </button>
       </div>
     </div>
 
-    <button type="button" class="intro-skip" (click)="skip(); $event.stopPropagation()">
-      {{ i18n.t().intro.skip }} <kbd>{{ i18n.t().intro.skipKey }}</kbd>
-    </button>
+    <!-- « Le Trait » : la ligne de lumière qui change de chapitre dans les vidéos -->
+    <div class="trait" aria-hidden="true"></div>
   </div>
 }

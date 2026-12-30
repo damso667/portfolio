@@ -79,7 +79,7 @@
   box-shadow: var(--shadow-card);
   transition: height 0.45s var(--hud-ease);
 
-  /* Les îlots se posent à l'ouverture (voir l'intro terminale plus bas) */
+  /* Les îlots se posent à l'ouverture (voir l'intro plus bas) */
   animation: hud-land 0.9s var(--hud-ease) both;
 }
 
@@ -135,7 +135,7 @@
   }
 }
 
-/* L'intro terminale garde le HUD en réserve jusqu'à sa sortie */
+/* L'intro garde le HUD en réserve jusqu'à sa sortie */
 :host-context(html.intro-running) .hud-island {
   animation-play-state: paused;
 }

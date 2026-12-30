@@ -564,7 +564,7 @@ html {
    UNIVERS DÉVELOPPEUR — éléments globaux
    ============================================================ */
 
-/* Pendant l'intro terminal : pas de scroll, animations du hero en pause */
+/* Pendant l'intro : pas de scroll, animations du hero en pause */
 html.intro-running body {
   overflow: hidden;
 }

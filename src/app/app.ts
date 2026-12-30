@@ -6,7 +6,7 @@
 //  - Gérer le thème (dark/light) via le service ThemeService
 //  - Orchestrer l'affichage des composants enfants
 //  - Initialiser la chorégraphie au scroll (GSAP ScrollTrigger)
-//    une fois l'intro terminal terminée
+//    une fois l'intro QALF DEV terminée
 // ============================================================
 
 import { Component, OnInit, AfterViewInit, OnDestroy, NgZone, Renderer2, inject } from '@angular/core';
@@ -139,7 +139,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   // ============================================================
 
   /**
-   * Lance la chorégraphie GSAP une fois l'intro terminal terminée
+   * Lance la chorégraphie GSAP une fois l'intro QALF DEV terminée
    * (sinon les apparitions du hero se joueraient derrière l'intro).
    */
   private initScrollAnimations(): void {

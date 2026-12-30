@@ -61,7 +61,7 @@ export class HeroSectionComponent implements OnInit, AfterViewInit, OnDestroy {
   private scrambleTimer: any;
 
   ngOnInit(): void {
-    // Si l'intro terminal est en cours, on attend sa fin pour animer le hero
+    // Si l'intro est en cours, on attend sa fin pour animer le hero
     if (document.documentElement.classList.contains('intro-running')) {
       window.addEventListener(INTRO_DONE_EVENT, this.onIntroDone, { once: true });
     } else {
