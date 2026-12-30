@@ -805,6 +805,7 @@ html.gsap-on .projects-grid.is-track .project-featured .project-title {
 }
 
 .si-freecodecamp { --si: url('/icons/freecodecamp.svg'); }
+.si-googlecloud  { --si: url('/icons/googlecloud.svg'); }
 
 /* ============================================================
    VERRE DÉPOLI — surface réutilisable (éléments stratégiques)

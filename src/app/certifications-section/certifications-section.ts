@@ -80,6 +80,14 @@ export class CertificationsSection implements AfterViewInit, OnDestroy {
       holder: 'NOUBAM ADRIEN',
       isoDate: '2026-11-27',
     },
+    {
+      logo: 'si si-googlecloud',
+      shape: { svg: '/icons/googlecloud.svg' },
+      id: '530e71d1-95c1-4205-bfc1-c9eeee571004',
+      url: 'https://www.credly.com/badges/530e71d1-95c1-4205-bfc1-c9eeee571004',
+      holder: 'Adrien Noubam',
+      isoDate: '2026-12-30',
+    },
   ];
 
   /** Certificats triés par date d'obtention, le plus récent en premier */
