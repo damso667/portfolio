@@ -37,9 +37,9 @@ import { STAGE_ACTIVE_EVENT, STAGE_GOTO_EVENT, STAGE_PINNED, dispatchStage } fro
 
 /** Ce qui ne dépend pas de la langue */
 interface CertMeta {
-  /** Logo de l'organisme (classe .si) affiché dans le panneau */
+  /** Logo de l'organisme ou du sujet (classe .si) affiché dans le panneau */
   logo: string;
-  /** Forme des particules 3D (logo SVG de l'organisme) */
+  /** Forme des particules 3D (même logo, en SVG) */
   shape: ShapeSource;
   id: string;
   url: string;
@@ -81,20 +81,30 @@ export class CertificationsSection implements AfterViewInit, OnDestroy {
       isoDate: '2026-11-27',
     },
     {
-      logo: 'si si-googlecloud',
-      shape: { svg: '/icons/googlecloud.svg' },
+      // Agents IA : un robot, pour ne pas répéter le nuage Google Cloud
+      logo: 'si si-robot',
+      shape: { svg: '/icons/robot.svg' },
       id: '530e71d1-95c1-4205-bfc1-c9eeee571004',
       url: 'https://www.credly.com/badges/530e71d1-95c1-4205-bfc1-c9eeee571004',
       holder: 'Adrien Noubam',
       isoDate: '2026-12-30',
     },
+    {
+      logo: 'si si-googlecloud',
+      shape: { svg: '/icons/googlecloud.svg' },
+      id: '3d0ca5b0-9e53-4a0e-9274-e7bceb48f7c7',
+      url: 'https://www.credly.com/badges/3d0ca5b0-9e53-4a0e-9274-e7bceb48f7c7',
+      holder: 'Adrien Noubam',
+      isoDate: '2026-12-30',
+    },
   ];
 
-  /** Certificats triés par date d'obtention, le plus récent en premier */
+  /** Certificats triés par date d'obtention, le plus récent en premier (à date égale, le dernier ajouté) */
   readonly certs = computed(() =>
     this.i18n
       .t()
       .certifications.items.map((text, i) => ({ ...text, ...this.meta[i] }))
+      .reverse()
       .sort((a, b) => b.isoDate.localeCompare(a.isoDate)),
   );
 

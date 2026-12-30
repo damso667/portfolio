@@ -375,7 +375,44 @@
     border-radius: 16px;
   }
 
+  /* Organisme et date sur une seule ligne, même en anglais */
+  .cert-issuer {
+    gap: 2px 6px;
+    font-size: 0.9rem;
+  }
+
   .cert-meta {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   FENÊTRE BASSE (ordinateur portable, mode épinglé)
+   Panneau plus compact : il reste entre le menu et les pastilles
+   ============================================================ */
+@media (max-height: 820px) {
+  .is-pinned .cert-panel {
+    gap: 12px;
+    padding: 20px 28px;
+  }
+
+  .is-pinned .cert-name {
+    font-size: 1.55rem;
+  }
+
+  .is-pinned .cert-steps {
+    gap: 8px;
+  }
+
+  .is-pinned .cert-meta {
+    padding-top: 12px;
+  }
+
+  .is-pinned .cert-verify {
+    padding-block: 11px;
+  }
+
+  .is-pinned .cert-nav {
+    padding-top: 12px;
   }
 }
