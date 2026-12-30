@@ -9,7 +9,7 @@
 //    une fois l'intro QALF DEV terminée
 // ============================================================
 
-import { Component, OnInit, AfterViewInit, OnDestroy, NgZone, Renderer2, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, AfterViewInit, OnDestroy, NgZone, Renderer2, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 // Import des composants enfants (standalone components Angular 17+)
@@ -29,6 +29,7 @@ import { IntroLoader, INTRO_DONE_EVENT } from './intro-loader/intro-loader';
 import { ScrollWorld } from './scroll-world/scroll-world';
 import { WhatsappButton } from './whatsapp-button/whatsapp-button';
 import { initScrollFx } from './scroll-world/scroll-fx';
+import { changerTheme } from './theme-transition';
 @Component({
   selector: 'app-root',         // Correspond à <app-root> dans index.html
   standalone: true,             // Composant autonome (Angular 17+, sans NgModule)
@@ -55,6 +56,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   // Renderer2 est préféré à document.querySelector pour la compatibilité SSR
   private renderer = inject(Renderer2);
   private zone = inject(NgZone);
+  private cdr = inject(ChangeDetectorRef);
   private destroyScrollFx?: () => void;
 
   // ── Thème actif : 'dark' par défaut (inspiré de Codex OpenAI) ──
@@ -88,13 +90,18 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Bascule entre le thème sombre et le thème clair.
-   * Cette méthode est appelée depuis le HeaderComponent via un EventEmitter.
+   * Cette méthode est appelée depuis le HeaderComponent via un EventEmitter,
+   * avec le bouton cliqué : la lumière part de lui (voir theme-transition.ts).
    */
-  toggleTheme(): void {
-    // Alterne entre 'dark' et 'light'
-    this.currentTheme = this.currentTheme === 'dark' ? 'light' : 'dark';
-    this.applyTheme();
-    this.saveTheme(); // Persiste le choix de l'utilisateur
+  toggleTheme(bouton: HTMLElement): void {
+    changerTheme(() => {
+      // Alterne entre 'dark' et 'light'
+      this.currentTheme = this.currentTheme === 'dark' ? 'light' : 'dark';
+      this.applyTheme();
+      this.saveTheme(); // Persiste le choix de l'utilisateur
+      this.cdr.detectChanges(); // L'icône du bouton change dans la même image
+      return this.currentTheme;
+    }, bouton);
   }
 
   /**

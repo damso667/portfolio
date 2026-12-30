@@ -59,8 +59,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   // ── Langue (FR / EN) ──
   readonly i18n = inject(I18nService);
 
-  // ── Demande de bascule du thème vers AppComponent ──
-  @Output() themeToggle = new EventEmitter<void>();
+  // ── Demande de bascule du thème vers AppComponent (avec le bouton cliqué) ──
+  @Output() themeToggle = new EventEmitter<HTMLElement>();
 
   // ── Sections du portfolio ──
   readonly navLinks: NavLink[] = [
@@ -215,8 +215,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  onThemeToggle(): void {
-    this.themeToggle.emit();
+  onThemeToggle(event: Event): void {
+    this.themeToggle.emit(event.currentTarget as HTMLElement);
   }
 
   isActive(anchor: string): boolean {
