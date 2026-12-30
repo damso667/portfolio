@@ -57,7 +57,7 @@
   }
 }
 
-/* Il attend la fin de l'intro terminal, comme le header */
+/* Il attend la fin de l'intro, comme le header */
 :host-context(html.intro-running) .wa-float {
   animation-play-state: paused;
 }

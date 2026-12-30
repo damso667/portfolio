@@ -28,15 +28,66 @@
 
   <!-- ── Font Awesome 6 (icônes) via CDN ── -->
   <!-- Pas d'attribut "integrity" : le hash SHA doit correspondre exactement
-         à la version du fichier, sinon le navigateur bloque le CSS entier. -->
+         à la version du fichier, sinon le navigateur bloque le CSS entier.
+         media="print" + onload : le CDN ne retarde plus le premier affichage (le loader). -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
+    crossorigin="anonymous" referrerpolicy="no-referrer" media="print" onload="this.media='all'" />
 
   <!-- EmailJS (utilisé dans le ContactSectionComponent) -->
+
+  <!-- ── Amorce de l'intro ──
+       Affiche le début du Q de QALF DEV pendant qu'Angular se télécharge.
+       src/app/intro-loader/ reprend ensuite le tracé là où il en est.
+       --q et le tracé doivent rester identiques à ceux de ce dossier. -->
+  <script>
+    try {
+      if (sessionStorage.getItem('portfolio-intro-seen') !== '1') document.documentElement.classList.add('intro-amorce');
+    } catch (e) {
+      document.documentElement.classList.add('intro-amorce');
+    }
+  </script>
+  <style>
+    #amorce { display: none; }
+    .intro-amorce #amorce {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1999;
+      display: grid;
+      place-items: center;
+      width: 100vw;
+      height: 100%;
+      background: #0a0a0a; /* = --bg-primary du mode nuit (styles.css, pas encore chargé ici) */
+    }
+    #amorce svg {
+      width: clamp(56px, min(22vw, 16vh), 120px);
+      height: clamp(56px, min(22vw, 16vh), 120px);
+      overflow: visible;
+    }
+    #amorce path { fill: none; stroke-width: 13; stroke-linecap: round; }
+    .amorce-piste { stroke: rgba(180, 194, 255, 0.1); }
+    .amorce-arc {
+      stroke: #b4c2ff;
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      animation: amorce 8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes amorce { from { stroke-dashoffset: 0.995; } to { stroke-dashoffset: 0.78; } }
+    @media (prefers-reduced-motion: reduce) { #amorce svg { display: none; } }
+  </style>
 
 </head>
 
 <body>
+  <div id="amorce" aria-hidden="true">
+    <svg viewBox="40 43 116 116">
+      <g transform="translate(32 35) scale(1.015625)">
+        <path class="amorce-piste" d="M 94.4 33.6 A 43 43 0 1 0 94.4 94.4" />
+        <path class="amorce-arc" pathLength="1" d="M 94.4 33.6 A 43 43 0 1 0 94.4 94.4" />
+      </g>
+    </svg>
+  </div>
+
   <!-- Point de montage Angular -->
   <app-root></app-root>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
