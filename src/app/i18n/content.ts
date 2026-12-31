@@ -192,6 +192,14 @@ const fr = {
     prev: 'Service précédent',
     next: 'Service suivant',
     goTo: 'Afficher le service',
+    // Sous les en-têtes : invite à ouvrir les cartes
+    hint: 'Prix en FCFA : ouvrez une carte pour voir sa grille tarifaire.',
+    seePrices: 'Voir les tarifs',
+    seeModels: 'Voir les modèles et prix',
+    from: 'Dès',
+    isNew: 'Nouveau',
+    // Même ordre que `meta` dans messervices.ts. Les prix de chaque
+    // service sont dans src/app/donnees/tarifs.ts.
     items: [
       {
         title: 'Développement web',
@@ -200,6 +208,10 @@ const fr = {
       {
         title: 'Développement mobile',
         description: "Applications Android et iOS avec Ionic, Flutter ou React Native, à partir d'une seule base de code.",
+      },
+      {
+        title: 'Montage vidéo et motion design',
+        description: 'Publicités animées, stories, démos de logiciel et montage de vos vidéos, aux couleurs de votre marque.',
       },
       {
         title: 'CI/CD avec GitHub Actions',
@@ -219,13 +231,45 @@ const fr = {
       },
       {
         title: 'Déploiement cloud',
-        description: 'Mise en ligne sur Vercel et Render, avec nom de domaine, HTTPS et suivi des performances.',
+        description: 'Mise en ligne sur OVHcloud, Hetzner, Vercel ou Render, avec nom de domaine, HTTPS et suivi des performances.',
       },
       {
         title: 'Automatisation avec n8n',
         description: "Des workflows n8n qui relient vos outils entre eux : formulaires, emails, bases de données et API. Les tâches répétitives tournent seules, à heure fixe ou au déclenchement d'un webhook.",
       },
     ] as ServiceText[],
+  },
+
+  /** Fenêtre des prix d'un service (les prix : donnees/tarifs.ts) */
+  pricing: {
+    kickerModels: 'Modèles et prix de fabrication',
+    kickerFormulas: 'Grille tarifaire',
+    modelsTitle: "Modèles d'applications",
+    formulasTitle: 'Selon la difficulté',
+    difficulty: 'Difficulté',
+    levels: {
+      simple: 'Simple',
+      intermediaire: 'Intermédiaire',
+      avance: 'Avancé',
+      expert: 'Sur mesure',
+    },
+    from: 'À partir de',
+    perMonth: '/ mois',
+    delay: 'Délai',
+    recommended: 'Recommandé',
+    quote: 'Demander ce devis',
+    example: 'Exemple réalisé',
+    seeProject: 'Voir le studio dans mes projets',
+    always: 'Toujours compris',
+    disclaimer:
+      'Prix indicatifs en FCFA, alignés sur le marché camerounais. Le prix final dépend de votre besoin : le devis est gratuit, je réponds sous 48 h.',
+    whatsapp: 'Discuter sur WhatsApp',
+    form: 'Écrire via le formulaire',
+    newTab: 'nouvel onglet',
+    // Messages préremplis (« {service} » et « {offre} » sont remplacés)
+    waOffer: 'Bonjour Adrien, je viens de votre portfolio. Je voudrais un devis pour : {service}, {offre}.',
+    waService: 'Bonjour Adrien, je viens de votre portfolio. Je voudrais un devis pour : {service}.',
+    formSubject: 'Devis : {service}',
   },
 
   certifications: {

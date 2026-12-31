@@ -60,6 +60,25 @@
   line-height: 1.7;
 }
 
+/* Invitation à ouvrir les cartes */
+.svc-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-primary);
+}
+
+.svc-hint i {
+  font-size: 0.72rem;
+}
+
 /* ── Compteur + flèches ── */
 .svc-controls {
   display: flex;
@@ -181,6 +200,22 @@
   color: var(--text-primary);
 }
 
+.svc-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.svc-card-new {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font: 700 0.64rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .svc-card-num {
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -197,6 +232,7 @@
 }
 
 .svc-card-body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -222,6 +258,112 @@
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--text-primary);
+}
+
+/* ── Bouton « Voir les tarifs » + prix d'appel ──
+   Au-dessus du bouton qui couvre la carte (z-index) */
+.svc-card-cta {
+  position: relative;
+  z-index: 1;
+  /* En bas de la carte : aligné d'une carte à l'autre dans le carrousel */
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--btn-primary-bg);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Reflet qui passe de temps en temps sur la carte lue */
+.svc-card-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--btn-primary-text) 14%, transparent) 50%, transparent 65%);
+  translate: -100% 0;
+  pointer-events: none;
+}
+
+.svc-card.is-front .svc-card-cta::before {
+  animation: svc-cta-shine 3.6s ease-in-out 1s infinite;
+}
+
+@keyframes svc-cta-shine {
+  0%, 55% { translate: -100% 0; }
+  85%, 100% { translate: 100% 0; }
+}
+
+.svc-card-cta:hover {
+  opacity: 0.9;
+}
+
+.svc-card-cta:active {
+  transform: scale(0.98);
+}
+
+.svc-card-cta:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+.svc-cta-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.svc-cta-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.svc-cta-price {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+.svc-cta-arrow {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--btn-primary-text) 10%, transparent);
+  font-size: 0.8rem;
+  transition: translate 0.3s var(--svc-ease);
+}
+
+.svc-card-cta:hover .svc-cta-arrow {
+  translate: 3px 0;
+}
+
+/* La carte de face s'ouvre au clic : elle réagit au survol */
+.svc-card.is-front {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.svc-card.is-front:hover {
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-card.is-front .svc-card-cta::before {
+    animation: none;
+  }
 }
 
 /* ============================================================
@@ -264,10 +406,21 @@
 /* ============================================================
    MISE EN PAGE — épinglée : anneau
    ============================================================ */
+/* Logo 3D et anneau forment un seul bloc, centré en hauteur : sur un
+   grand écran, le logo garde sa taille et reste posé sur les cartes
+   (au lieu de grandir avec l'écran et de s'en éloigner).
+   Les % se rapportent à la hauteur de .svc-stage. */
 .svc-stage.is-pinned {
   position: relative;
   height: calc(100vh - 120px);
   min-height: 600px;
+  /* Hauteur de la place du logo : 440px au plus, moins sur écran bas */
+  --svc-logo: min(44%, 440px, calc(100% - 410px));
+  /* Centre de l'anneau → haut des cartes du fond (178px) + écart */
+  --svc-above: 210px;
+  /* Centre de l'anneau → bas de la carte de face (170px) + marge */
+  --svc-below: 200px;
+  --svc-top: max(0px, calc((100% - var(--svc-logo) - var(--svc-above) - var(--svc-below)) / 2));
 }
 
 .is-pinned .svc-controls {
@@ -278,12 +431,12 @@
   margin: 0;
 }
 
-/* Place du logo 3D : au-dessus de l'anneau (lue par services-fx.ts) */
+/* Place du logo 3D : juste au-dessus de l'anneau (lue par services-fx.ts) */
 .is-pinned .svc-slot {
   display: block;
   position: absolute;
-  inset: 0 0 auto;
-  height: 44%;
+  inset: var(--svc-top) 0 auto;
+  height: var(--svc-logo);
   pointer-events: none;
 }
 
@@ -291,7 +444,7 @@
 .is-pinned .svc-ring {
   position: absolute;
   left: 50%;
-  top: 64%;
+  top: calc(var(--svc-top) + var(--svc-logo) + var(--svc-above));
   width: 0;
   height: 0;
 }
@@ -384,11 +537,15 @@
   }
 
   :host-context(.webgl-on) .svc-stage:not(.is-pinned) .svc-slot {
-    /* Ce qui reste une fois posés le header, la carte, les commandes et
-       le dock du bas (556px) ; svh : ne bouge pas avec la barre d'adresse */
-    height: clamp(112px, calc(100vh - 556px), 28vh);
-    height: clamp(112px, calc(100svh - 556px), 28svh);
+    /* Ce qui reste une fois posés le header, la carte (avec son bouton
+       « Voir les tarifs »), les commandes et le dock du bas : mesuré par
+       services-fx.ts (--svc-slot) ; sinon estimé (622px) ;
+       svh : ne bouge pas avec la barre d'adresse */
+    height: clamp(96px, calc(100vh - 622px), 28vh);
+    height: var(--svc-slot, clamp(96px, calc(100svh - 622px), 28svh));
     min-height: 0;
+    /* Zone épinglée à hauteur fixe : le logo garde sa place */
+    flex-shrink: 0;
   }
 
   .svc-stage:not(.is-pinned) .svc-ring {
@@ -494,6 +651,16 @@
 
   .svc-stage:not(.is-pinned) .svc-controls {
     margin-top: 6px;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-card-cta {
+    min-height: 46px;
+    padding-block: 5px;
+  }
+
+  .svc-stage:not(.is-pinned) .svc-cta-arrow {
+    width: 32px;
+    height: 32px;
   }
 }
 

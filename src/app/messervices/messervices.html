@@ -13,6 +13,10 @@
         <span class="section-label">{{ i18n.t().services.label }}</span>
         <h2 class="services-title">{{ i18n.t().services.title }}</h2>
         <p class="services-subtitle">{{ i18n.t().services.subtitle }}</p>
+        <p class="svc-hint">
+          <i class="fa-solid fa-tags" aria-hidden="true"></i>
+          {{ i18n.t().services.hint }}
+        </p>
       </div>
     </div>
 
@@ -47,13 +51,19 @@
       <ul class="svc-ring" (keydown)="onKey($event)">
         @for (service of services(); track $index; let i = $index) {
           <li class="svc-card glass" [attr.data-index]="i" [class.is-front]="i === active()">
+            <!-- Carte de face : ouvre les prix ; autre carte : vient de face -->
             <button type="button" class="svc-card-hit"
-              (click)="goTo(i)"
+              (click)="onCardClick(i)"
               (focus)="onFocus(i, $event)"
-              [attr.aria-label]="i18n.t().services.goTo + ' : ' + service.title"
+              [attr.aria-label]="(i === active() ? i18n.t().services.seePrices : i18n.t().services.goTo) + ' : ' + service.title"
               [attr.aria-current]="i === active() ? 'true' : null">
               <span class="svc-card-icon" aria-hidden="true"><i [class]="service.icon"></i></span>
-              <span class="svc-card-num" aria-hidden="true">{{ pad(i + 1) }}</span>
+              <span class="svc-card-meta" aria-hidden="true">
+                @if (service.isNew) {
+                  <span class="svc-card-new">{{ i18n.t().services.isNew }}</span>
+                }
+                <span class="svc-card-num">{{ pad(i + 1) }}</span>
+              </span>
             </button>
             <h3 class="svc-card-title">{{ service.title }}</h3>
             <div class="svc-card-body">
@@ -63,6 +73,18 @@
                   <li>{{ tag }}</li>
                 }
               </ul>
+
+              <!-- Invitation à ouvrir les prix, avec le prix d'appel -->
+              <button type="button" class="svc-card-cta" (click)="openPrices(i)"
+                aria-haspopup="dialog">
+                <span class="svc-cta-text">
+                  <span class="svc-cta-label">
+                    {{ service.tarif.affichage === 'modeles' ? i18n.t().services.seeModels : i18n.t().services.seePrices }}
+                  </span>
+                  <span class="svc-cta-price">{{ i18n.t().services.from }} {{ service.from }} FCFA</span>
+                </span>
+                <span class="svc-cta-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+              </button>
             </div>
           </li>
         }
@@ -70,4 +92,9 @@
     </div>
 
   </div>
+
+  <!-- ── Fenêtre des prix ── -->
+  @if (opened(); as service) {
+    <app-service-modal [service]="service" (closed)="closePrices()" />
+  }
 </section>

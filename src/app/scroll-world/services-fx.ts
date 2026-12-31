@@ -41,6 +41,12 @@ const above = (slot: HTMLElement, card: HTMLElement): Box => {
   return { left, top, height, width: card.offsetWidth };
 };
 
+/** Mobile : haut de la zone épinglée, sous le header */
+const SCRUB_TOP = 64;
+/** Mobile : hauteur du logo, au moins 72px (petits téléphones) et au plus 28 % de l'écran */
+const SLOT_MIN = 72;
+const SLOT_MAX = 0.28;
+
 /** Au-delà de cette profondeur, la carte n'a plus de flou (performances) */
 const FLAT_DEPTH = 0.6;
 const RING_PROPS = ['--ring-x', '--ring-y', '--ring-scale', 'opacity', 'z-index'];
@@ -145,6 +151,51 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
       gsap.set(ring, { clearProps: 'x' });
     });
 
+    // Place du logo : ce qui reste entre le header et le dock du bas,
+    // une fois posées la carte et les commandes. Mesurée (la hauteur des
+    // cartes dépend de la largeur, de la langue et de la hauteur de
+    // l'écran), puis écrite en px juste avant chaque recalcul : l'épinglage
+    // fige la hauteur de la zone, et le logo ne doit pas être écrasé.
+    const controls = stage.querySelector<HTMLElement>('.svc-controls');
+    const outer = (el: HTMLElement | null) => {
+      if (!el) return 0;
+      const css = getComputedStyle(el);
+      return el.offsetHeight + parseFloat(css.marginTop) + parseFloat(css.marginBottom);
+    };
+    const fitSlot = () => {
+      const height = window.innerHeight;
+      // Dock en bas d'écran (mobile) : on s'arrête 10px au-dessus.
+      // offsetTop (élément fixe) ignore le transform de son animation
+      // d'entrée, qui le montre plus bas qu'il ne sera.
+      const dockTop = document.querySelector<HTMLElement>('.hud-dock')?.offsetTop ?? 0;
+      const bottom = dockTop > height / 2 ? dockTop - 10 : height - 16;
+      const free = bottom - SCRUB_TOP - outer(ring) - outer(controls);
+      const size = Math.min(Math.max(free, SLOT_MIN), height * SLOT_MAX);
+      stage.style.setProperty('--svc-slot', `${Math.round(size)}px`);
+    };
+    ScrollTrigger.addEventListener('refreshInit', fitSlot);
+    fitSlot();
+    cleanups.push(() => {
+      ScrollTrigger.removeEventListener('refreshInit', fitSlot);
+      stage.style.removeProperty('--svc-slot');
+    });
+
+    // Les cartes changent de hauteur sans que ScrollTrigger le sache
+    // (téléphone qui passe sous 700px de haut, polices…) : on recalcule
+    let lastRing = ring.offsetHeight;
+    let refreshTimer = 0;
+    const watch = new ResizeObserver(() => {
+      if (ring.offsetHeight === lastRing) return;
+      lastRing = ring.offsetHeight;
+      clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    });
+    watch.observe(ring);
+    cleanups.push(() => {
+      watch.disconnect();
+      clearTimeout(refreshTimer);
+    });
+
     // Décalage qui amène la carte i au centre de l'écran
     const centerOf = (i: number) => {
       const card = cards[i];
@@ -180,7 +231,7 @@ export function initServicesFx(mode: { pinned: boolean; reduce: boolean }): () =
       scrollTrigger: {
         trigger: stage,
         // Centré dans l'écran, sous le header et au-dessus du dock du bas
-        start: () => `top ${Math.max(64, (window.innerHeight - stage.offsetHeight - 24) / 2)}px`,
+        start: () => `top ${Math.max(SCRUB_TOP, (window.innerHeight - stage.offsetHeight - 24) / 2)}px`,
         // Une carte par moitié de hauteur d'écran
         end: () => `+=${window.innerHeight * 0.5 * steps}`,
         pin: true,

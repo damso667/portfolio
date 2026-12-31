@@ -450,8 +450,11 @@ export class ScrollScene {
   }
 
   private createObject(stage: Stage): Stage['objects'][number] {
-    // Mobile : éclatement contenu, le logo ne déborde ni sur le header ni sur la carte
-    const morph = new ParticleMorph(this.morphCount, this.morphMaterial, Math.random, this.opts.mobile ? 0.35 : 1);
+    // Éclatement contenu sur mobile et pour les Services (logo posé sur
+    // les cartes) : entre deux formes, il ne déborde ni sur le header
+    // ni sur les cartes
+    const contained = this.opts.mobile || stage === this.stages.svc;
+    const morph = new ParticleMorph(this.morphCount, this.morphMaterial, Math.random, contained ? 0.35 : 1);
     morph.setShapes(stage.shapes);
     const group = new Group();
     group.add(morph.object);
