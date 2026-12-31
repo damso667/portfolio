@@ -1,7 +1,7 @@
 // ============================================================
 // i18n.service.ts — Langue du portfolio (français / anglais)
 //
-// Les textes sont écrits en français (content.ts, projets.ts).
+// Les textes sont écrits en français (content.ts, projets.ts, tarifs.ts).
 // En anglais, chaque texte est remplacé par sa traduction trouvée
 // dans traductions.en.json (clé = texte français exact).
 // Un texte pas encore traduit reste en français : lance
@@ -15,6 +15,7 @@ import { Injectable, Injector, afterNextRender, computed, inject, signal } from 
 import { CONTENT_FR, Content } from './content';
 import TRADUCTIONS_EN from './traductions.en.json';
 import type { Projet } from '../donnees/projets';
+import type { Tarif } from '../donnees/tarifs';
 
 export type Lang = 'fr' | 'en';
 
@@ -79,6 +80,24 @@ export class I18nService {
       contexte: p.contexte && traduireEn(p.contexte),
       role: p.role && traduireEn(p.role),
       fonctionnalites: p.fonctionnalites.map(traduireEn),
+    };
+  }
+
+  /** Les prix d'un service avec leurs textes dans la langue active */
+  tarif(t: Tarif): Tarif {
+    if (this.lang() === 'fr') return t;
+    return {
+      ...t,
+      accroche: traduireEn(t.accroche),
+      note: t.note && traduireEn(t.note),
+      compris: t.compris.map(traduireEn),
+      offres: t.offres.map((o) => ({
+        ...o,
+        nom: traduireEn(o.nom),
+        description: traduireEn(o.description),
+        delai: traduireEn(o.delai),
+        inclus: o.inclus.map(traduireEn),
+      })),
     };
   }
 

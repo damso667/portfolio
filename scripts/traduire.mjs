@@ -7,6 +7,7 @@
 // 1. Lit tous les textes français :
 //      src/app/i18n/content.ts     (textes du site)
 //      src/app/donnees/projets.ts  (textes des projets)
+//      src/app/donnees/tarifs.ts   (textes des prix des services)
 // 2. Cherche ceux qui n'ont pas encore de traduction dans
 //      src/app/i18n/traductions.en.json
 // 3. Les traduit avec l'API gratuite MyMemory (sans compte)
@@ -44,11 +45,13 @@ main().catch((err) => {
 async function main() {
   const { CONTENT_FR } = await import(pathToFileURL(join(racine, 'src/app/i18n/content.ts')).href);
   const { PROJETS, textesDuProjet } = await import(pathToFileURL(join(racine, 'src/app/donnees/projets.ts')).href);
+  const { TARIFS, textesDuTarif } = await import(pathToFileURL(join(racine, 'src/app/donnees/tarifs.ts')).href);
 
   // ── 1. Tous les textes français utilisés ──
   const textes = new Set();
   collecter(CONTENT_FR, textes);
   for (const p of PROJETS) textesDuProjet(p).forEach((t) => textes.add(t));
+  for (const t of Object.values(TARIFS)) textesDuTarif(t).forEach((x) => textes.add(x));
 
   // ── 2. Dictionnaire existant ──
   const dict = JSON.parse(readFileSync(fichierDict, 'utf8'));

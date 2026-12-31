@@ -6,10 +6,13 @@
 //
 // Rôle :
 //  - Afficher les projets sous forme de cartes
-//  - Ouvrir une fenêtre de détail (ProjectModal) au clic sur une carte
+//  - Ouvrir une fenêtre de détail (ProjectModal) au clic sur une carte,
+//    ou sur demande d'une autre section (OPEN_PROJECT_EVENT : exemple
+//    réalisé dans la fenêtre des prix d'un service)
 // ============================================================
 
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { OPEN_PROJECT_EVENT } from '../evenements';
 import { TiltDirective } from '../tilt/tilt.directive';
 import { I18nService } from '../i18n/i18n.service';
 import { PROJETS, Projet } from '../donnees/projets';
@@ -40,6 +43,12 @@ export class ProjectsSection {
 
   close(): void {
     this.selectedId.set(null);
+  }
+
+  @HostListener('window:' + OPEN_PROJECT_EVENT, ['$event'])
+  onOpenRequest(event: Event): void {
+    const id = (event as CustomEvent<string>).detail;
+    if (PROJETS.some((p) => p.id === id)) this.selectedId.set(id);
   }
 
   hasLink(url: string | undefined): boolean {

@@ -8,6 +8,7 @@ Tu écris tout **en français**. L'anglais se génère tout seul.
 |---|---|
 | Un projet (titre, résumé, fonctionnalités, images, liens, technos) | `src/app/donnees/projets.ts` |
 | Les autres textes du site (hero, à propos, services, contact, footer…) | `src/app/i18n/content.ts` |
+| Les prix des services (fenêtre qui s'ouvre au clic sur une carte) | `src/app/donnees/tarifs.ts` |
 | Une traduction anglaise qui ne me plaît pas | `src/app/i18n/traductions.en.json` |
 
 ## Modifier le texte d'un projet
@@ -83,3 +84,21 @@ Si Internet ne répond pas ou si le quota gratuit du jour est atteint, le site m
 ## Ajouter un nouveau projet
 
 Copie un bloc `{ ... },` complet dans `PROJETS`, colle-le où tu veux qu'il apparaisse, puis change son `id` (unique, sans espace ni accent) et ses textes. Lance `npm start` : le projet apparaît et sa traduction est faite.
+
+## Modifier les prix d'un service
+
+1. Ouvre `src/app/donnees/tarifs.ts`.
+2. Cherche le service par son identifiant (`web`, `mobile`, `video`, `cicd`, `api`, `bdd`, `uiux`, `cloud`, `n8n`).
+3. Change les montants (en FCFA, le `_` sert juste à lire plus facilement) :
+
+```ts
+prix: { min: 150_000, max: 350_000 },   // 150 000 – 350 000 FCFA
+prix: { min: 200_000, max: 400_000, parMois: true },  // … FCFA / mois
+```
+
+- **Plafond : 500 000 FCFA.** Chaque offre a un `min` et un `max`, et aucun ne dépasse 500 000. Les tests (`npm test`) échouent si un prix passe au-dessus. Pour changer ce plafond, modifie `PRIX_PLAFOND` en bas de `tarifs.ts`.
+
+- `recommande: true` met le badge « Recommandé » sur une offre.
+- `exemple: 'presencencl'` ajoute un lien « Exemple réalisé » qui ouvre ce projet (identifiant pris dans `projets.ts`).
+- Le prix affiché sur la carte (« Dès … FCFA ») est calculé tout seul : c'est le plus petit `min` du service.
+- Pour ajouter un service, ajoute ses textes dans `services.items` de `content.ts`, son icône dans `meta` de `src/app/messervices/messervices.ts` (même position), et ses prix dans `tarifs.ts` avec le même `id`.

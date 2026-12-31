@@ -7,6 +7,8 @@
 //    (aucun backend nécessaire)
 //  - Afficher l'état d'envoi (chargement, succès, erreur)
 //  - Afficher les liens vers les réseaux sociaux et l'email direct
+//  - Recevoir un sujet déjà écrit depuis la fenêtre des prix d'un
+//    service (CONTACT_PREFILL_EVENT) : on descend au formulaire
 //
 // ⚠️ CONFIGURATION REQUISE :
 //  Remplace les 3 constantes EMAILJS_* ci-dessous par tes propres
@@ -14,7 +16,8 @@
 //  → Voir le guide d'installation fourni avec ce composant.
 // ============================================================
 
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
+import { CONTACT_PREFILL_EVENT } from '../evenements';
 import { I18nService } from '../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -84,6 +87,31 @@ export class ContactSectionComponent {
     { label: 'TikTok',   icon: 'fa-brands fa-tiktok',      url: 'https://www.tiktok.com/@qalfdev',                     ariaKey: 'socialTiktok' },
     { label: 'Facebook', icon: 'fa-brands fa-facebook-f',  url: 'https://www.facebook.com/profile.php?id=61594694219637', ariaKey: 'socialFacebook' },
   ] as const;
+
+  /** Depuis la fenêtre des prix : sujet prérempli, puis on descend au formulaire */
+  @HostListener('window:' + CONTACT_PREFILL_EVENT, ['$event'])
+  onPrefill(event: Event): void {
+    this.formData.subject = (event as CustomEvent<string>).detail;
+    const section = document.getElementById('contact');
+    if (!section) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Même décalage que la navigation (header-component.ts)
+    const offset = window.matchMedia('(max-width: 768px)').matches ? 28 : 96;
+    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - offset, behavior: reduce ? 'auto' : 'smooth' });
+    const name = document.getElementById('name');
+    if (name) this.focusWhenShown(name, document.activeElement);
+  }
+
+  /**
+   * Le formulaire est masqué (visibility: hidden) jusqu'à son animation
+   * d'entrée : on retente le focus à chaque image, jusqu'à ~3 s.
+   * On abandonne si le visiteur a mis le focus ailleurs entre-temps.
+   */
+  private focusWhenShown(el: HTMLElement, start: Element | null, frames = 180): void {
+    if (document.activeElement !== start || frames <= 0) return;
+    el.focus({ preventScroll: true });
+    if (document.activeElement !== el) requestAnimationFrame(() => this.focusWhenShown(el, start, frames - 1));
+  }
 
   /**
    * Soumet le formulaire via EmailJS.

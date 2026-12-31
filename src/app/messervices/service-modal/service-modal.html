@@ -1,0 +1,122 @@
+<dialog #dialog class="sm" [class.is-closing]="closing()"
+  aria-labelledby="sm-title"
+  aria-describedby="sm-hook"
+  (cancel)="onCancel($event)"
+  (click)="onBackdrop($event)">
+
+  <div class="sm-sheet glass">
+
+    <!-- ── En-tête ── -->
+    <header class="sm-head">
+      <span class="sm-icon" aria-hidden="true"><i [class]="service().icon"></i></span>
+      <div class="sm-head-text">
+        <p class="sm-kicker">{{ isModels() ? t().kickerModels : t().kickerFormulas }}</p>
+        <h2 id="sm-title" class="sm-title">{{ service().title }}</h2>
+      </div>
+      <button type="button" class="sm-close" (click)="close()" [attr.aria-label]="i18n.t().modal.close">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="sm-body">
+
+      <div class="sm-intro">
+        <p id="sm-hook" class="sm-hook">{{ service().tarif.accroche }}</p>
+        @if (showcase(); as project) {
+          <button type="button" class="sm-showcase" (click)="openProject(project.id)">
+            <i class="fa-solid fa-play" aria-hidden="true"></i>
+            {{ t().seeProject }}
+          </button>
+        }
+      </div>
+
+      <!-- ── Offres ── -->
+      <h3 class="sm-subtitle">{{ isModels() ? t().modelsTitle : t().formulasTitle }}</h3>
+      <ul class="sm-offers" [class.is-models]="isModels()" [class.is-four]="offers().length === 4">
+        @for (offer of offers(); track offer.nom) {
+          <li class="sm-offer" [class.is-reco]="offer.recommande">
+            @if (offer.recommande) {
+              <span class="sm-badge">{{ t().recommended }}</span>
+            }
+
+            <p class="sm-level">
+              <span class="sm-meter" aria-hidden="true">
+                @for (step of steps; track step) {
+                  <i [class.is-on]="step <= offer.rank"></i>
+                }
+              </span>
+              <span><span class="sm-hidden">{{ t().difficulty }}{{ colon() }}</span>{{ t().levels[offer.niveau] }}</span>
+            </p>
+
+            <h4 class="sm-offer-name">{{ offer.nom }}</h4>
+            <p class="sm-offer-desc">{{ offer.description }}</p>
+
+            <p class="sm-price">
+              @if (offer.price.prefix) {
+                <span class="sm-price-prefix">{{ offer.price.prefix }}</span>
+              }
+              <span class="sm-price-amount">{{ offer.price.amount }}</span>
+              <span class="sm-price-suffix">{{ offer.price.suffix }}</span>
+            </p>
+            <p class="sm-delay">
+              <i class="fa-regular fa-clock" aria-hidden="true"></i>
+              {{ t().delay }}{{ colon() }}{{ offer.delai }}
+            </p>
+
+            <ul class="sm-incl">
+              @for (item of offer.inclus; track item) {
+                <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ item }}</li>
+              }
+            </ul>
+
+            @if (offer.example; as example) {
+              <button type="button" class="sm-example" (click)="openProject(example.id)">
+                <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                <span>{{ t().example }}{{ colon() }}<strong>{{ example.title }}</strong></span>
+              </button>
+            }
+
+            <a class="sm-cta" [href]="offer.whatsapp" target="_blank" rel="noopener noreferrer"
+              [attr.aria-label]="t().quote + colon() + offer.nom + ' (WhatsApp, ' + t().newTab + ')'">
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+              {{ t().quote }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      <!-- ── Toujours compris, conditions, contact ── -->
+      <div class="sm-foot">
+        <div class="sm-always">
+          <h3 class="sm-subtitle">{{ t().always }}</h3>
+          <ul class="sm-incl">
+            @for (item of service().tarif.compris; track item) {
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ item }}</li>
+            }
+          </ul>
+          @if (service().tarif.note) {
+            <p class="sm-note">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+              {{ service().tarif.note }}
+            </p>
+          }
+        </div>
+
+        <div class="sm-contact">
+          <p class="sm-disclaimer">{{ t().disclaimer }}</p>
+          <div class="sm-actions">
+            <a class="sm-action sm-action--primary" [href]="whatsappAll()" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+              {{ t().whatsapp }}
+            </a>
+            <button type="button" class="sm-action" (click)="writeForm()">
+              <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+              {{ t().form }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</dialog>
